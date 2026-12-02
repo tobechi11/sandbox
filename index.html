@@ -1,0 +1,2830 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Untools Decision Ledger</title>
+  <meta name="description" content="Example Decision ledger and ontology spec for Untools. Example data, not a live ledger.">
+  <style>
+:root {
+  --bg: #f3efe6;
+  --bg-warm: #e8e1d2;
+  --surface: #fffcf6;
+  --ink: #1b1814;
+  --muted: #5b564c;
+  --faint: #8a8478;
+  --line: #ddd4c4;
+  --line-strong: #c4bbaa;
+  --accent: #1d4d78;
+  --accent-soft: #e4edf5;
+  --warn: #8d4e0e;
+  --warn-bg: #f6e8d0;
+  --danger: #9a1f1f;
+  --danger-bg: #f6e2de;
+  --ok: #0e684c;
+  --ok-bg: #d9eee5;
+  --neutral: #5b564c;
+  --neutral-bg: #e9e3d6;
+  --shadow: 0 1px 2px rgba(27, 24, 20, 0.06), 0 10px 28px rgba(27, 24, 20, 0.06);
+  --radius: 14px;
+  --sans: "Segoe UI", ui-sans-serif, system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background:
+    radial-gradient(1200px 420px at 10% -10%, #fff8ea 0%, transparent 55%),
+    var(--bg);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 16px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+a { color: var(--accent); }
+.page {
+  width: min(1440px, calc(100% - 32px));
+  margin: 0 auto;
+  padding: 28px 0 80px;
+}
+.masthead { margin-bottom: 20px; }
+.kicker {
+  display: inline-block;
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+h1 {
+  font-size: clamp(28px, 4vw, 40px);
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+  margin: 0 0 10px;
+  font-weight: 700;
+}
+.lede {
+  margin: 0;
+  max-width: 54rem;
+  color: var(--muted);
+  font-size: 17px;
+}
+.callout {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  background: var(--accent-soft);
+  border: 1px solid #c9d7e6;
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  margin: 22px 0 26px;
+}
+.callout .lead {
+  flex: 0 0 auto;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--accent);
+  background: #fff;
+  border-radius: 999px;
+  padding: 5px 10px;
+  border: 1px solid #c9d7e6;
+}
+.callout p { margin: 2px 0 0; color: var(--ink); }
+.section {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: calc(var(--radius) + 4px);
+  box-shadow: var(--shadow);
+  padding: 22px 22px 24px;
+  margin: 0 0 22px;
+}
+.section h2 {
+  margin: 0 0 6px;
+  font-size: 22px;
+  letter-spacing: -0.02em;
+}
+.section h3 {
+  margin: 0 0 8px;
+  font-size: 17px;
+  letter-spacing: -0.01em;
+}
+.caption { color: var(--muted); margin: 0 0 16px; font-size: 14px; }
+.section-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  margin-bottom: 4px;
+}
+.section-head .caption { margin-bottom: 12px; }
+.nested {
+  background: #faf7f0;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 16px;
+  margin: 14px 0 0;
+}
+.controls, .toggles, .chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 12px;
+  align-items: flex-end;
+}
+.controls { margin: 4px 0 16px; }
+.toggles { margin: 4px 0 16px; }
+.field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.field span, .toggle-label {
+  font-size: 12px;
+  font-weight: 650;
+  color: var(--muted);
+  letter-spacing: 0.02em;
+}
+select, button, .btn {
+  font: inherit;
+  color: var(--ink);
+  background: #fff;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  min-height: 42px;
+  padding: 8px 12px;
+  cursor: pointer;
+}
+select { min-width: 180px; max-width: 100%; }
+button:hover, .btn:hover, select:hover { border-color: #9b9282; }
+button:focus-visible, select:focus-visible, .chip:focus-visible, .toggle:focus-within {
+  outline: 3px solid #bad0e6;
+  outline-offset: 1px;
+}
+.btn-primary, button.primary {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+.note { color: var(--muted); font-size: 14px; margin: 0 0 14px; }
+.chip-row { align-items: center; margin: 0 0 16px; }
+.chip {
+  border: 1px solid var(--line-strong);
+  background: transparent;
+  border-radius: 999px;
+  min-height: 36px;
+  padding: 6px 12px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.chip[aria-pressed="true"] {
+  background: var(--bg-warm);
+  color: var(--ink);
+  border-color: #a79e8c;
+  font-weight: 650;
+}
+.side-label {
+  font-size: 12px;
+  color: var(--faint);
+  padding: 0 4px;
+}
+.toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid var(--line);
+  background: #fff;
+  border-radius: 999px;
+  padding: 6px 12px 6px 8px;
+  min-height: 42px;
+  cursor: pointer;
+  user-select: none;
+}
+.toggle input {
+  appearance: none;
+  width: 36px;
+  height: 22px;
+  border-radius: 999px;
+  background: #d7d0c3;
+  position: relative;
+  margin: 0;
+  cursor: pointer;
+  flex: 0 0 auto;
+}
+.toggle input::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #fff;
+  transition: transform 0.15s ease;
+}
+.toggle input:checked { background: var(--accent); }
+.toggle input:checked::after { transform: translateX(14px); }
+.table-wrap {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
+  margin: 8px 0 4px;
+}
+.table-wrap.hint { position: relative; }
+@media (max-width: 800px) {
+  .table-wrap.hint::after {
+    content: "Swipe sideways to see more columns";
+    display: block;
+    font-size: 12px;
+    color: var(--faint);
+    padding: 8px 12px;
+    border-top: 1px solid var(--line);
+    background: #faf7f0;
+  }
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 720px;
+  font-size: 14px;
+}
+.table-wrap.compact table { min-width: 0; }
+th, td {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+  text-align: left;
+}
+th {
+  font-size: 12px;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--muted);
+  background: #faf7f0;
+  position: sticky;
+  top: 0;
+  font-weight: 700;
+  white-space: nowrap;
+}
+td.end, th.end { text-align: right; }
+tbody tr[data-selected="true"] { background: #eef4f9; }
+tbody tr:last-child td { border-bottom: 0; }
+.pill {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  padding: 2px 8px;
+  font-size: 12px;
+  font-weight: 650;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+.pill.accent { background: var(--accent-soft); color: var(--accent); }
+.pill.warning { background: var(--warn-bg); color: var(--warn); }
+.pill.danger { background: var(--danger-bg); color: var(--danger); }
+.pill.success { background: var(--ok-bg); color: var(--ok); }
+.pill.neutral { background: var(--neutral-bg); color: var(--neutral); }
+.muted { color: var(--muted); }
+.cards { display: none; }
+.card {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 14px;
+  background: #fff;
+  margin: 0 0 10px;
+}
+.card[data-selected="true"] { border-color: #9bb6ce; background: #eef4f9; }
+.card h3 { font-size: 16px; margin: 0 0 10px; }
+.meta {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px 12px;
+  margin: 0 0 10px;
+  font-size: 13px;
+}
+.meta dt { color: var(--faint); font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; margin: 0; }
+.meta dd { margin: 0; }
+.card .more { color: var(--muted); font-size: 13px; margin: 0 0 12px; }
+.props {
+  display: grid;
+  grid-template-columns: minmax(140px, 200px) 1fr;
+  gap: 0;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  overflow: hidden;
+  background: #fff;
+}
+.props div {
+  display: contents;
+}
+.props dt, .props dd {
+  margin: 0;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--line);
+  font-size: 14px;
+}
+.props dt {
+  background: #faf7f0;
+  color: var(--muted);
+  font-weight: 650;
+}
+.props > div:last-child dt, .props > div:last-child dd { border-bottom: 0; }
+.quote {
+  margin: 12px 0 0;
+  padding: 12px 14px;
+  border-left: 3px solid var(--accent);
+  background: #f4f7fa;
+  border-radius: 0 10px 10px 0;
+}
+.quote p { margin: 0 0 6px; font-style: italic; }
+.quote cite { color: var(--faint); font-style: normal; font-size: 12px; }
+.chain { display: flex; flex-direction: column; gap: 16px; }
+.chain-option { font-weight: 650; color: var(--muted); margin-bottom: 8px; }
+.chain-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.chain-node {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 8px 12px;
+  background: #fff;
+  min-width: min(100%, 240px);
+  flex: 1 1 240px;
+}
+.chain-node.bad { border-color: #e2b7b2; background: #fdf6f5; }
+.chain-node.good { border-color: #b7d6ca; background: #f4faf7; }
+.chain-meta { font-size: 12px; color: var(--faint); margin-bottom: 4px; }
+.chain-link {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+.diagram {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 10px;
+  margin: 8px 0 0;
+}
+.node {
+  border: 1px solid var(--line-strong);
+  background: #fff;
+  border-radius: 12px;
+  padding: 12px;
+  min-height: 74px;
+}
+.node.decision { background: var(--accent-soft); border-color: #9bb6ce; }
+.node.terminal { background: var(--ok-bg); border-color: #a8cfc0; }
+.node.person { background: #f6efe3; }
+.node .name { font-weight: 700; }
+.node .detail, .node .rel { font-size: 12px; color: var(--muted); margin-top: 4px; }
+.empty { color: var(--muted); padding: 16px 4px; }
+.back-top {
+  display: block;
+  margin: 8px auto 0;
+  box-shadow: none;
+}
+@media print {
+  .back-top { display: none; }
+}
+@media (max-width: 800px) {
+  .page { width: calc(100% - 20px); padding-top: 18px; }
+  .section { padding: 16px 14px 18px; }
+  .ledger-table { display: none; }
+  .cards { display: block; }
+  select, button, .btn, .toggle, .chip { min-height: 44px; }
+  .chip { padding: 8px 14px; }
+  .props { grid-template-columns: 1fr; }
+  .props dt { border-bottom: 0; padding-bottom: 0; }
+  .meta { grid-template-columns: 1fr 1fr; }
+  .field, select { width: 100%; }
+  .section-head .field, .section-head select { width: 100%; }
+}
+@media (min-width: 801px) {
+  .cards { display: none !important; }
+}
+@media print {
+  .back-top { display: none; }
+  body { background: #fff; }
+  .section { break-inside: avoid; box-shadow: none; }
+}
+
+  </style>
+</head>
+<body>
+  <div class="page">
+    <div id="app"></div>
+  </div>
+  <script>
+  const DECISIONS = [
+  {
+    "id": "hit-music",
+    "question": "Acquire Hit Music Group on the proposed all-cash terms?",
+    "category": "Acquisition",
+    "kind": "Negotiate",
+    "owner": "me",
+    "deadline": "2026-12-04",
+    "waiting_on_me": true,
+    "reversible": "one-way door",
+    "status": "Open",
+    "options": [
+      {
+        "label": "Offer $50k all cash, close by 15 Jul 2027",
+        "pros": "Clean price; about $3k/month royalties; more than $30k cash left in the company.",
+        "cons": "15% Warner fee still loosely described; diligence is open."
+      },
+      {
+        "label": "Counter below $50k",
+        "pros": "Room if cash or royalties come in light.",
+        "cons": "Seller has not invited a counter yet."
+      },
+      {
+        "label": "Do nothing",
+        "pros": "No cash at risk if the royalty or cash claims fail.",
+        "cons": "Misses a simple royalty stream if the claims hold."
+      }
+    ],
+    "beliefs": [
+      {
+        "statement": "Royalty run-rate is about $3k/month after the Warner fee.",
+        "type": "assumption",
+        "confidence": 0.55,
+        "state": "untested",
+        "is_bottleneck": true,
+        "evidence": [
+          {
+            "quote": "Royalties have been running at about $3k a month, after the 15% Warner fee.",
+            "source_id": "s-hit-2"
+          }
+        ]
+      },
+      {
+        "statement": "Company cash on close will be more than $30k.",
+        "type": "assumption",
+        "confidence": 0.5,
+        "state": "untested",
+        "is_bottleneck": false,
+        "evidence": [
+          {
+            "quote": "We can do $50k all cash if this closes by 15 July, with more than $30k left in the company.",
+            "source_id": "s-hit-1"
+          }
+        ]
+      },
+      {
+        "statement": "A 15% Warner fee applies.",
+        "type": "fact",
+        "confidence": 0.4,
+        "state": "untested",
+        "is_bottleneck": false,
+        "evidence": [
+          {
+            "quote": "Royalties have been running at about $3k a month, after the 15% Warner fee.",
+            "source_id": "s-hit-2"
+          }
+        ]
+      }
+    ],
+    "conditions": [
+      {
+        "id": "c-hit-term-v1",
+        "type": "term",
+        "rule": "If diligence confirms royalties and cash on the books, then $50k all cash, close by 15 Jul 2027, is acceptable.",
+        "version": "V1",
+        "price": "50000",
+        "currency": "USD",
+        "end_date": "2027-07-15",
+        "my_position": "$50k all cash if diligence confirms royalties and cash on the books.",
+        "their_position": "$50k all cash, close by 15 Jul 2027.",
+        "walk_away": "No deal if company cash is under $30k, or if the royalty run-rate is not evidenced.",
+        "confirmation": "proposed"
+      },
+      {
+        "id": "c-hit-walk",
+        "type": "walk-away",
+        "rule": "If company cash is under $30k, or the royalty run-rate is not evidenced, then walk away."
+      },
+      {
+        "id": "c-hit-me",
+        "type": "commitment",
+        "rule": "If the offer is still in play, then I send diligence questions by 4 Dec 2026.",
+        "owner": "me",
+        "due_date": "2026-12-04",
+        "status": "open"
+      },
+      {
+        "id": "c-hit-them",
+        "type": "commitment",
+        "rule": "If diligence proceeds, then they confirm cash on the books is above $30k by 10 Dec 2026.",
+        "owner": "them",
+        "due_date": "2026-12-10",
+        "status": "open"
+      },
+      {
+        "id": "c-hit-dep",
+        "type": "dependency",
+        "rule": "If the royalty Belief stays untested, then the $50k term cannot be confirmed."
+      }
+    ],
+    "consequences": [
+      {
+        "id": "h1",
+        "option": "Offer $50k all cash, close by 15 Jul 2027",
+        "order": "first",
+        "direction": "good",
+        "probability": 0.6,
+        "impact": "high",
+        "description": "Acquire a royalty stream of about $3k/month.",
+        "therefore": "h2"
+      },
+      {
+        "id": "h2",
+        "option": "Offer $50k all cash, close by 15 Jul 2027",
+        "order": "second",
+        "direction": "good",
+        "probability": 0.5,
+        "impact": "medium",
+        "description": "Cash left in the company reduces the net cash out."
+      },
+      {
+        "id": "h3",
+        "option": "Offer $50k all cash, close by 15 Jul 2027",
+        "order": "first",
+        "direction": "bad",
+        "probability": 0.4,
+        "impact": "high",
+        "description": "The Warner fee is not in a contract and may be larger than 15%.",
+        "therefore": "h4"
+      },
+      {
+        "id": "h4",
+        "option": "Offer $50k all cash, close by 15 Jul 2027",
+        "order": "second",
+        "direction": "bad",
+        "probability": 0.4,
+        "impact": "medium",
+        "description": "Net yield is lower than the model used to justify $50k."
+      },
+      {
+        "id": "h5",
+        "option": "Do nothing",
+        "order": "first",
+        "direction": "good",
+        "probability": 0.9,
+        "impact": "medium",
+        "description": "No cash is spent if the claims fail.",
+        "but": "h6"
+      },
+      {
+        "id": "h6",
+        "option": "Do nothing",
+        "order": "second",
+        "direction": "bad",
+        "probability": 0.5,
+        "impact": "medium",
+        "description": "A clean royalty stream is missed if the claims hold."
+      }
+    ],
+    "people": [
+      {
+        "name": "Listing seller",
+        "organisation": "Hit Music Group",
+        "role": "seller",
+        "relationship": "counterparty",
+        "wants": "A $50k all-cash close by 15 Jul 2027."
+      }
+    ],
+    "sources": [
+      {
+        "id": "s-hit-1",
+        "type": "email",
+        "external_id": "thread-hit-offer",
+        "link": "https://example.com/mail/hit-offer",
+        "captured_at": "2026-11-14"
+      },
+      {
+        "id": "s-hit-2",
+        "type": "email",
+        "external_id": "thread-hit-royalties",
+        "link": "https://example.com/mail/hit-royalties",
+        "captured_at": "2026-11-20"
+      },
+      {
+        "id": "s-hit-3",
+        "type": "Slack",
+        "external_id": "slack-hit-diligence",
+        "link": "https://example.com/slack/hit-diligence",
+        "captured_at": "2026-11-28"
+      },
+      {
+        "id": "s-hit-4",
+        "type": "calendar",
+        "external_id": "event-hit-diligence",
+        "link": "https://example.com/calendar/hit-diligence",
+        "captured_at": "2026-11-28"
+      }
+    ],
+    "events": [
+      {
+        "title": "Diligence questions due",
+        "start": "2026-12-04"
+      }
+    ]
+  },
+  {
+    "id": "dermajoy",
+    "question": "What should I offer for DERMAJOY.COM, after commission?",
+    "category": "Domain",
+    "kind": "Negotiate",
+    "owner": "me",
+    "deadline": "2026-12-08",
+    "waiting_on_me": false,
+    "reversible": "two-way door",
+    "status": "Open",
+    "options": [
+      {
+        "label": "Offer $1,000",
+        "pros": "Low opening bid.",
+        "cons": "Already superseded by the $2,000 budget."
+      },
+      {
+        "label": "Raise budget to $2,000",
+        "pros": "Gives the broker a number that might clear.",
+        "cons": "20% commission sits on top of the price."
+      },
+      {
+        "label": "Do nothing",
+        "pros": "Caps spend.",
+        "cons": "Loses a name that fits the niche."
+      }
+    ],
+    "beliefs": [
+      {
+        "statement": "Broker commission stays at 20% if the domain is bought.",
+        "type": "constraint",
+        "confidence": 0.7,
+        "state": "untested",
+        "is_bottleneck": true,
+        "evidence": [
+          {
+            "quote": "Budget is now $2,000. Commission would be 20% if it lands.",
+            "source_id": "s-dj-2"
+          }
+        ]
+      }
+    ],
+    "conditions": [
+      {
+        "id": "c-dj-v1",
+        "type": "term",
+        "rule": "If the holder will sell at $1,000, then that is the opening offer.",
+        "version": "V1",
+        "price": "1000",
+        "currency": "USD",
+        "my_position": "Opening offer $1,000.",
+        "their_position": "No counter recorded yet.",
+        "walk_away": "Above $2,000 all-in, including commission.",
+        "confirmation": "proposed"
+      },
+      {
+        "id": "c-dj-v2",
+        "type": "term",
+        "rule": "If the holder will sell at $2,000 before commission, then that is the revised budget.",
+        "version": "V2",
+        "price": "2000",
+        "currency": "USD",
+        "my_position": "Up to $2,000 for the domain, before commission.",
+        "their_position": "Broker is taking the $2,000 figure to the holder.",
+        "walk_away": "Above $2,000 all-in, including commission.",
+        "confirmation": "proposed",
+        "proposes_amendment_to": "c-dj-v1"
+      },
+      {
+        "id": "c-dj-walk",
+        "type": "walk-away",
+        "rule": "If the all-in price, including 20% commission, would exceed $2,000, then walk away."
+      },
+      {
+        "id": "c-dj-them",
+        "type": "commitment",
+        "rule": "If the $2,000 figure is with the broker, then they return with the holder's response by 8 Dec 2026.",
+        "owner": "them",
+        "due_date": "2026-12-08",
+        "status": "open"
+      }
+    ],
+    "consequences": [
+      {
+        "id": "d1",
+        "option": "Raise budget to $2,000",
+        "order": "first",
+        "direction": "good",
+        "probability": 0.5,
+        "impact": "medium",
+        "description": "The name is secured for a brand that fits.",
+        "but": "d2"
+      },
+      {
+        "id": "d2",
+        "option": "Raise budget to $2,000",
+        "order": "second",
+        "direction": "bad",
+        "probability": 0.7,
+        "impact": "medium",
+        "description": "20% commission pushes the all-in price over the walk-away."
+      },
+      {
+        "id": "d3",
+        "option": "Do nothing",
+        "order": "first",
+        "direction": "good",
+        "probability": 0.9,
+        "impact": "low",
+        "description": "No money is spent."
+      }
+    ],
+    "people": [
+      {
+        "name": "Domain broker",
+        "organisation": "Example Domain Brokers",
+        "role": "broker",
+        "relationship": "agent",
+        "wants": "A sale that clears, with 20% commission."
+      }
+    ],
+    "sources": [
+      {
+        "id": "s-dj-1",
+        "type": "email",
+        "external_id": "thread-dj-offer",
+        "link": "https://example.com/mail/dj-offer",
+        "captured_at": "2026-11-08"
+      },
+      {
+        "id": "s-dj-2",
+        "type": "email",
+        "external_id": "thread-dj-budget",
+        "link": "https://example.com/mail/dj-budget",
+        "captured_at": "2026-11-22"
+      }
+    ],
+    "events": [
+      {
+        "title": "Broker to return with the holder's response",
+        "start": "2026-12-08"
+      }
+    ]
+  },
+  {
+    "id": "quietlight",
+    "question": "Is QuietLight listing 18828791 worth taking further?",
+    "category": "Acquisition",
+    "kind": "Negotiate",
+    "owner": "me",
+    "deadline": "2026-12-07",
+    "waiting_on_me": true,
+    "reversible": "two-way door",
+    "status": "Detected",
+    "options": [
+      {
+        "label": "Review the pack and decide whether to offer",
+        "pros": "NDA is already in place; the pack has arrived.",
+        "cons": "No price or term Conditions extracted yet."
+      },
+      {
+        "label": "Do nothing",
+        "pros": "Stops time on a listing that may not fit.",
+        "cons": "Early to judge before the pack is read."
+      }
+    ],
+    "beliefs": [
+      {
+        "statement": "The fundraising platform can pass a workload and earnings screen.",
+        "type": "assumption",
+        "confidence": 0.4,
+        "state": "untested",
+        "is_bottleneck": true,
+        "evidence": [
+          {
+            "quote": "NDA received. The listing pack is attached.",
+            "source_id": "s-ql-3"
+          }
+        ]
+      }
+    ],
+    "conditions": [
+      {
+        "id": "c-ql-me",
+        "type": "commitment",
+        "rule": "If the pack has arrived, then I review it by 7 Dec 2026 before any offer.",
+        "owner": "me",
+        "due_date": "2026-12-07",
+        "status": "open"
+      },
+      {
+        "id": "c-ql-dep",
+        "type": "dependency",
+        "rule": "If term Conditions have not been extracted, then no offer is made."
+      }
+    ],
+    "consequences": [
+      {
+        "id": "q1",
+        "option": "Review the pack and decide whether to offer",
+        "order": "first",
+        "direction": "good",
+        "probability": 0.7,
+        "impact": "medium",
+        "description": "A real picture of earnings and workload is on the table.",
+        "therefore": "q2"
+      },
+      {
+        "id": "q2",
+        "option": "Review the pack and decide whether to offer",
+        "order": "second",
+        "direction": "good",
+        "probability": 0.5,
+        "impact": "medium",
+        "description": "A pass or an offer can be made on evidence rather than a teaser."
+      }
+    ],
+    "people": [
+      {
+        "name": "Listing broker",
+        "organisation": "QuietLight",
+        "role": "broker",
+        "relationship": "agent",
+        "wants": "A serious buyer who will sign the NDA and read the pack."
+      }
+    ],
+    "sources": [
+      {
+        "id": "s-ql-1",
+        "type": "email",
+        "external_id": "thread-ql-enquiry",
+        "link": "https://example.com/mail/ql-enquiry",
+        "captured_at": "2026-11-18"
+      },
+      {
+        "id": "s-ql-2",
+        "type": "email",
+        "external_id": "thread-ql-nda",
+        "link": "https://example.com/mail/ql-nda",
+        "captured_at": "2026-11-24"
+      },
+      {
+        "id": "s-ql-3",
+        "type": "email",
+        "external_id": "thread-ql-pack",
+        "link": "https://example.com/mail/ql-pack",
+        "captured_at": "2026-11-30"
+      },
+      {
+        "id": "s-ql-4",
+        "type": "calendar",
+        "external_id": "event-ql-review",
+        "link": "https://example.com/calendar/ql-review",
+        "captured_at": "2026-11-30"
+      }
+    ],
+    "events": [
+      {
+        "title": "Review listing pack",
+        "start": "2026-12-07"
+      }
+    ]
+  },
+  {
+    "id": "lime",
+    "question": "Is the Lime Licensing NI healthcare book a share sale or a client-book sale, and on what terms?",
+    "category": "Acquisition",
+    "kind": "Negotiate",
+    "owner": "me",
+    "deadline": "2026-11-18",
+    "waiting_on_me": false,
+    "reversible": "one-way door",
+    "status": "Gone quiet",
+    "options": [
+      {
+        "label": "Pursue as a share sale",
+        "pros": "Cleaner if the book sits in a company.",
+        "cons": "Structure is still unconfirmed."
+      },
+      {
+        "label": "Pursue as a client-book sale",
+        "pros": "May be simpler if only the book is in play.",
+        "cons": "Transfer and retention risk on the book."
+      },
+      {
+        "label": "Do nothing",
+        "pros": "Stops a thread that has already gone quiet.",
+        "cons": "May still be a fit if the IM later appears."
+      }
+    ],
+    "beliefs": [
+      {
+        "statement": "The deal can be structured as either a share sale or a client-book sale.",
+        "type": "assumption",
+        "confidence": 0.45,
+        "state": "untested",
+        "is_bottleneck": true,
+        "evidence": [
+          {
+            "quote": "I will send the IM shortly. Can you confirm whether you would buy the shares or just the book?",
+            "source_id": "s-lime-1"
+          }
+        ]
+      }
+    ],
+    "conditions": [
+      {
+        "id": "c-lime-them",
+        "type": "commitment",
+        "rule": "If they offered an IM, then they send it by 18 Nov 2026.",
+        "owner": "them",
+        "due_date": "2026-11-18",
+        "status": "broken"
+      },
+      {
+        "id": "c-lime-dep",
+        "type": "dependency",
+        "rule": "If the IM does not arrive, then no term Condition can be confirmed."
+      }
+    ],
+    "consequences": [
+      {
+        "id": "l1",
+        "option": "Do nothing",
+        "order": "first",
+        "direction": "good",
+        "probability": 0.8,
+        "impact": "low",
+        "description": "Time is not spent chasing a silent broker.",
+        "but": "l2"
+      },
+      {
+        "id": "l2",
+        "option": "Do nothing",
+        "order": "second",
+        "direction": "bad",
+        "probability": 0.3,
+        "impact": "medium",
+        "description": "A fit book is missed if the IM later appears and someone else has it."
+      }
+    ],
+    "people": [
+      {
+        "name": "Broker contact",
+        "organisation": "Lime Licensing",
+        "role": "broker",
+        "relationship": "agent",
+        "wants": "A buyer who will choose a structure once the IM is out."
+      }
+    ],
+    "sources": [
+      {
+        "id": "s-lime-1",
+        "type": "email",
+        "external_id": "thread-lime-im",
+        "link": "https://example.com/mail/lime-im",
+        "captured_at": "2026-11-04"
+      },
+      {
+        "id": "s-lime-2",
+        "type": "email",
+        "external_id": "thread-lime-followup",
+        "link": "https://example.com/mail/lime-followup",
+        "captured_at": "2026-11-11"
+      }
+    ],
+    "events": [
+      {
+        "title": "IM was due",
+        "start": "2026-11-18"
+      }
+    ]
+  },
+  {
+    "id": "founder-shield",
+    "question": "Renew Founder Shield D&O and E&O, or shop alternatives, before 15 Dec 2026?",
+    "category": "Insurance",
+    "kind": "Renew",
+    "owner": "me",
+    "deadline": "2026-12-15",
+    "waiting_on_me": true,
+    "reversible": "two-way door",
+    "status": "Open",
+    "options": [
+      {
+        "label": "Renew with Founder Shield",
+        "pros": "Keeps current cover in place if the applications go in.",
+        "cons": "Applications are still outstanding; price may move."
+      },
+      {
+        "label": "Shop other carriers",
+        "pros": "A check against the renewal quote.",
+        "cons": "May not complete before 15 Dec 2026."
+      },
+      {
+        "label": "Do nothing",
+        "pros": "Stops the premium.",
+        "cons": "Leaves a coverage gap."
+      }
+    ],
+    "beliefs": [
+      {
+        "statement": "The renewal premium will stay in a range worth paying without a remarket.",
+        "type": "assumption",
+        "confidence": 0.5,
+        "state": "untested",
+        "is_bottleneck": false,
+        "evidence": [
+          {
+            "quote": "D&O and E&O renew on 15 December. We still need the renewal applications.",
+            "source_id": "s-fs-1"
+          }
+        ]
+      },
+      {
+        "statement": "Cover lapses on 15 Dec 2026 if the applications are not in.",
+        "type": "constraint",
+        "confidence": 0.9,
+        "state": "untested",
+        "is_bottleneck": true,
+        "evidence": [
+          {
+            "quote": "D&O and E&O renew on 15 December. We still need the renewal applications.",
+            "source_id": "s-fs-1"
+          }
+        ]
+      }
+    ],
+    "conditions": [
+      {
+        "id": "c-fs-term",
+        "type": "term",
+        "rule": "If the applications are filed before 15 Dec 2026, then D&O and E&O renew for 12 months.",
+        "version": "V1",
+        "currency": "USD",
+        "start_date": "2026-12-15",
+        "end_date": "2027-12-15",
+        "my_position": "Renew if the applications can be filed before 15 Dec 2026.",
+        "their_position": "Renewal is offered subject to completed applications.",
+        "walk_away": "Do not let cover lapse without a replacement in place.",
+        "confirmation": "proposed"
+      },
+      {
+        "id": "c-fs-walk",
+        "type": "walk-away",
+        "rule": "If cover would lapse with no replacement in place, then do not choose Do nothing."
+      },
+      {
+        "id": "c-fs-me",
+        "type": "commitment",
+        "rule": "If renewal is still the lead option, then I submit the applications by 15 Dec 2026.",
+        "owner": "me",
+        "due_date": "2026-12-15",
+        "status": "open"
+      },
+      {
+        "id": "c-fs-trig",
+        "type": "trigger",
+        "rule": "If 15 Dec 2026 arrives with no applications filed, then cover lapses."
+      }
+    ],
+    "consequences": [
+      {
+        "id": "f1",
+        "option": "Renew with Founder Shield",
+        "order": "first",
+        "direction": "good",
+        "probability": 0.85,
+        "impact": "high",
+        "description": "D&O and E&O cover continues without a gap."
+      },
+      {
+        "id": "f2",
+        "option": "Do nothing",
+        "order": "first",
+        "direction": "bad",
+        "probability": 0.9,
+        "impact": "high",
+        "description": "Cover lapses and a claim in the gap would be uninsured.",
+        "therefore": "f3"
+      },
+      {
+        "id": "f3",
+        "option": "Do nothing",
+        "order": "second",
+        "direction": "bad",
+        "probability": 0.3,
+        "impact": "high",
+        "description": "A later application is priced as new business, not a renewal."
+      }
+    ],
+    "people": [
+      {
+        "name": "Renewals contact",
+        "organisation": "Founder Shield",
+        "role": "carrier",
+        "relationship": "vendor",
+        "wants": "Completed renewal applications before 15 Dec 2026."
+      }
+    ],
+    "sources": [
+      {
+        "id": "s-fs-1",
+        "type": "email",
+        "external_id": "thread-fs-renewal",
+        "link": "https://example.com/mail/fs-renewal",
+        "captured_at": "2026-11-20"
+      },
+      {
+        "id": "s-fs-2",
+        "type": "email",
+        "external_id": "thread-fs-chase",
+        "link": "https://example.com/mail/fs-chase",
+        "captured_at": "2026-11-27"
+      },
+      {
+        "id": "s-fs-3",
+        "type": "calendar",
+        "external_id": "event-fs-renewal",
+        "link": "https://example.com/calendar/fs-renewal",
+        "captured_at": "2026-11-20"
+      }
+    ],
+    "events": [
+      {
+        "title": "Founder Shield renewal",
+        "start": "2026-12-15"
+      }
+    ]
+  },
+  {
+    "id": "harbour",
+    "question": "Accept a completion move from 31 Mar 2027 to 30 Apr 2027 on a £45k share sale?",
+    "category": "Acquisition",
+    "kind": "Negotiate",
+    "owner": "me",
+    "deadline": "2026-12-05",
+    "waiting_on_me": true,
+    "reversible": "one-way door",
+    "status": "Open",
+    "options": [
+      {
+        "label": "Accept completion on 30 Apr 2027",
+        "pros": "Keeps the deal alive.",
+        "cons": "Slips a month past the date already agreed."
+      },
+      {
+        "label": "Hold completion at 31 Mar 2027",
+        "pros": "Sticks to the confirmed V1 date.",
+        "cons": "The other side may not agree."
+      },
+      {
+        "label": "Do nothing",
+        "pros": "Exits if the P&L and the slip both fail the screen.",
+        "cons": "Loses a £45k deal that may still be acceptable."
+      }
+    ],
+    "beliefs": [
+      {
+        "statement": "Trailing profit supports a £45k price.",
+        "type": "assumption",
+        "confidence": 0.35,
+        "state": "untested",
+        "is_bottleneck": true,
+        "evidence": [
+          {
+            "quote": "Trailing profit is £52k.",
+            "source_id": "s-harb-3"
+          },
+          {
+            "quote": "The P&L schedule shows trailing profit of £38k.",
+            "source_id": "s-harb-4"
+          }
+        ]
+      }
+    ],
+    "conditions": [
+      {
+        "id": "c-harb-v1",
+        "type": "term",
+        "rule": "If the P&L supports the price, then £45k, completion 31 Mar 2027.",
+        "version": "V1",
+        "price": "45000",
+        "currency": "GBP",
+        "start_date": "2027-03-31",
+        "my_position": "£45k, completion 31 Mar 2027, subject to P&L.",
+        "their_position": "£45k, completion 31 Mar 2027, subject to P&L.",
+        "walk_away": "Walk away if completion slips past 30 Apr 2027, or if the P&L does not support the price.",
+        "confirmation": "confirmed"
+      },
+      {
+        "id": "c-harb-v2",
+        "type": "term",
+        "rule": "If I accept the amendment, then completion moves to 30 Apr 2027 and the price stays £45k.",
+        "version": "V2",
+        "price": "45000",
+        "currency": "GBP",
+        "start_date": "2027-04-30",
+        "my_position": "Still holding 31 Mar 2027 until I accept or reject the slip.",
+        "their_position": "Completion on 30 Apr 2027, price unchanged at £45k.",
+        "walk_away": "Walk away if completion slips past 30 Apr 2027, or if the P&L does not support the price.",
+        "confirmation": "proposed",
+        "proposes_amendment_to": "c-harb-v1"
+      },
+      {
+        "id": "c-harb-walk",
+        "type": "walk-away",
+        "rule": "If completion slips past 30 Apr 2027, or the P&L does not support £45k, then walk away."
+      },
+      {
+        "id": "c-harb-me",
+        "type": "commitment",
+        "rule": "If V2 has been proposed, then I accept or reject it by 5 Dec 2026.",
+        "owner": "me",
+        "due_date": "2026-12-05",
+        "status": "open"
+      }
+    ],
+    "consequences": [
+      {
+        "id": "ha1",
+        "option": "Accept completion on 30 Apr 2027",
+        "order": "first",
+        "direction": "good",
+        "probability": 0.7,
+        "impact": "medium",
+        "description": "The deal stays alive at the same £45k price.",
+        "but": "ha2"
+      },
+      {
+        "id": "ha2",
+        "option": "Accept completion on 30 Apr 2027",
+        "order": "second",
+        "direction": "bad",
+        "probability": 0.8,
+        "impact": "medium",
+        "description": "Close slips a month and cash is tied up for longer."
+      },
+      {
+        "id": "ha3",
+        "option": "Accept completion on 30 Apr 2027",
+        "order": "first",
+        "direction": "bad",
+        "probability": 0.5,
+        "impact": "high",
+        "description": "If the P&L figure of £38k is the real one, the price is not supported.",
+        "therefore": "ha4"
+      },
+      {
+        "id": "ha4",
+        "option": "Accept completion on 30 Apr 2027",
+        "order": "second",
+        "direction": "bad",
+        "probability": 0.5,
+        "impact": "high",
+        "description": "A one-way close locks in an overpay that is hard to unwind."
+      }
+    ],
+    "people": [
+      {
+        "name": "Seller counsel",
+        "organisation": "Harbour Analytics",
+        "role": "counsel",
+        "relationship": "counterparty",
+        "wants": "Completion moved to 30 Apr 2027, price unchanged."
+      },
+      {
+        "name": "Broker",
+        "organisation": "Example Brokers",
+        "role": "broker",
+        "relationship": "agent",
+        "wants": "A completed sale at £45k."
+      }
+    ],
+    "sources": [
+      {
+        "id": "s-harb-1",
+        "type": "email",
+        "external_id": "thread-harb-heads",
+        "link": "https://example.com/mail/harb-heads",
+        "captured_at": "2026-11-12"
+      },
+      {
+        "id": "s-harb-2",
+        "type": "email",
+        "external_id": "thread-harb-amendment",
+        "link": "https://example.com/mail/harb-amendment",
+        "captured_at": "2026-12-01"
+      },
+      {
+        "id": "s-harb-3",
+        "type": "email",
+        "external_id": "thread-harb-broker",
+        "link": "https://example.com/mail/harb-broker",
+        "captured_at": "2026-11-21"
+      },
+      {
+        "id": "s-harb-4",
+        "type": "document",
+        "external_id": "doc-harb-pl",
+        "link": "https://example.com/docs/harb-pl",
+        "captured_at": "2026-11-21"
+      },
+      {
+        "id": "s-harb-5",
+        "type": "calendar",
+        "external_id": "event-harb-reply",
+        "link": "https://example.com/calendar/harb-reply",
+        "captured_at": "2026-12-01"
+      }
+    ],
+    "events": [
+      {
+        "title": "Respond to completion change",
+        "start": "2026-12-05"
+      }
+    ]
+  },
+  {
+    "id": "untools-dev",
+    "question": "Who should build the first Untools context-graph trial?",
+    "category": "Hiring",
+    "kind": "Choose",
+    "owner": "me",
+    "deadline": "2026-12-12",
+    "waiting_on_me": false,
+    "reversible": "two-way door",
+    "status": "Acting",
+    "decided_option": "Trial Candidate A on Graphiti and Neo4j",
+    "decided_at": "2026-11-28",
+    "options": [
+      {
+        "label": "Trial Candidate A on Graphiti and Neo4j",
+        "pros": "Fast path to versioned Conditions with cited Beliefs.",
+        "cons": "Ingest cost and tenancy still unproven at volume."
+      },
+      {
+        "label": "Brief Candidate B on an eval scorecard first",
+        "pros": "Labels quality before plumbing is built.",
+        "cons": "Delays a working graph."
+      },
+      {
+        "label": "Do nothing",
+        "pros": "No trial spend.",
+        "cons": "The ledger stays untested."
+      }
+    ],
+    "beliefs": [
+      {
+        "statement": "Graphiti can extract versioned Conditions with a quote on every Belief.",
+        "type": "assumption",
+        "confidence": 0.6,
+        "state": "untested",
+        "is_bottleneck": true,
+        "evidence": [
+          {
+            "quote": "I can ingest a sample of emails into Graphiti and Neo4j and return Decision records with citations.",
+            "source_id": "s-dev-1"
+          }
+        ]
+      }
+    ],
+    "conditions": [
+      {
+        "id": "c-dev-term",
+        "type": "term",
+        "rule": "If the trial is commissioned, then $300 covers 5 to 7 days on the sample set, with a citation on every fact.",
+        "version": "V1",
+        "price": "300",
+        "currency": "USD",
+        "my_position": "Pay $300 for a scored trial on the sample set.",
+        "their_position": "$300 for a 5 to 7 day Graphiti and Neo4j trial.",
+        "walk_away": "Stop if invented-fact rate is material, or if same-Decision linking across threads is missing.",
+        "confirmation": "confirmed"
+      },
+      {
+        "id": "c-dev-walk",
+        "type": "walk-away",
+        "rule": "If invented-fact rate is material, or same-Decision linking across threads is missing, then stop the trial."
+      },
+      {
+        "id": "c-dev-me",
+        "type": "commitment",
+        "rule": "If the trial is on, then I share the sample email set by 1 Dec 2026.",
+        "owner": "me",
+        "due_date": "2026-12-01",
+        "status": "done"
+      },
+      {
+        "id": "c-dev-them",
+        "type": "commitment",
+        "rule": "If the sample set is shared, then they deliver a cited context graph by 12 Dec 2026.",
+        "owner": "them",
+        "due_date": "2026-12-12",
+        "status": "open"
+      }
+    ],
+    "consequences": [
+      {
+        "id": "u1",
+        "option": "Trial Candidate A on Graphiti and Neo4j",
+        "order": "first",
+        "direction": "good",
+        "probability": 0.65,
+        "impact": "high",
+        "description": "A working Decision ledger can be scored on real email.",
+        "therefore": "u2"
+      },
+      {
+        "id": "u2",
+        "option": "Trial Candidate A on Graphiti and Neo4j",
+        "order": "second",
+        "direction": "bad",
+        "probability": 0.4,
+        "impact": "medium",
+        "description": "A successful trial creates later lock-in to Graphiti and Neo4j."
+      }
+    ],
+    "people": [
+      {
+        "name": "Candidate A",
+        "organisation": "Independent",
+        "role": "contractor",
+        "relationship": "vendor",
+        "wants": "A $300, 5 to 7 day trial with a clear sample set."
+      }
+    ],
+    "sources": [
+      {
+        "id": "s-dev-1",
+        "type": "Slack",
+        "external_id": "slack-dev-proposal",
+        "link": "https://example.com/slack/dev-proposal",
+        "captured_at": "2026-11-28"
+      },
+      {
+        "id": "s-dev-2",
+        "type": "calendar",
+        "external_id": "event-dev-delivery",
+        "link": "https://example.com/calendar/dev-delivery",
+        "captured_at": "2026-11-28"
+      }
+    ],
+    "events": [
+      {
+        "title": "Trial delivery",
+        "start": "2026-12-12"
+      }
+    ]
+  },
+  {
+    "id": "graph-layer",
+    "question": "Should Untools build a context graph in-house, trial Graphiti and Neo4j, or buy an existing memory product?",
+    "category": "Product",
+    "kind": "Build",
+    "owner": "me",
+    "waiting_on_me": false,
+    "reversible": "two-way door",
+    "status": "Decided",
+    "decided_option": "Trial Graphiti and Neo4j on a sample of emails",
+    "decided_at": "2026-11-28",
+    "options": [
+      {
+        "label": "Build the graph layer in-house",
+        "pros": "Full control of the ontology.",
+        "cons": "Slowest path to a working ledger."
+      },
+      {
+        "label": "Trial Graphiti and Neo4j on a sample of emails",
+        "pros": "Cheap, time-bounded test of versioned Conditions and cited Beliefs.",
+        "cons": "Creates a later lock-in risk if the trial works."
+      },
+      {
+        "label": "Buy an existing memory product",
+        "pros": "Faster if a product already fits.",
+        "cons": "May not model these seven objects as first-class."
+      },
+      {
+        "label": "Do nothing",
+        "pros": "No spend and no lock-in.",
+        "cons": "The Decision ledger stays a sketch."
+      }
+    ],
+    "beliefs": [
+      {
+        "statement": "Graphiti will handle temporal amendments on Conditions without inventing facts.",
+        "type": "assumption",
+        "confidence": 0.55,
+        "state": "untested",
+        "is_bottleneck": true,
+        "evidence": [
+          {
+            "quote": "A $300, 5 to 7 day trial is enough to see whether the ledger can track versioned terms with citations.",
+            "source_id": "s-graph-1"
+          }
+        ]
+      }
+    ],
+    "conditions": [
+      {
+        "id": "c-graph-me",
+        "type": "commitment",
+        "rule": "If the trial is the decided_option, then I commission it on 28 Nov 2026.",
+        "owner": "me",
+        "due_date": "2026-11-28",
+        "status": "done"
+      }
+    ],
+    "consequences": [
+      {
+        "id": "g1",
+        "option": "Trial Graphiti and Neo4j on a sample of emails",
+        "order": "first",
+        "direction": "good",
+        "probability": 0.7,
+        "impact": "high",
+        "description": "The ontology can be scored on a real mailbox sample for $300.",
+        "therefore": "g2"
+      },
+      {
+        "id": "g2",
+        "option": "Trial Graphiti and Neo4j on a sample of emails",
+        "order": "second",
+        "direction": "bad",
+        "probability": 0.4,
+        "impact": "medium",
+        "description": "Mailbox-scale ingest may later be expensive if the trial works."
+      }
+    ],
+    "people": [],
+    "sources": [
+      {
+        "id": "s-graph-1",
+        "type": "Slack",
+        "external_id": "slack-graph-decide",
+        "link": "https://example.com/slack/graph-decide",
+        "captured_at": "2026-11-28"
+      }
+    ],
+    "events": []
+  },
+  {
+    "id": "riverdale",
+    "question": "Buy the Riverdale SEO agency at the stated ask?",
+    "category": "Acquisition",
+    "kind": "Negotiate",
+    "owner": "me",
+    "waiting_on_me": false,
+    "reversible": "one-way door",
+    "status": "Closed",
+    "decided_option": "Do nothing",
+    "decided_at": "2026-10-15",
+    "options": [
+      {
+        "label": "Offer at the stated ask",
+        "pros": "Would have closed a deal quickly.",
+        "cons": "Profit figures did not survive a close read."
+      },
+      {
+        "label": "Do nothing",
+        "pros": "Avoids an inflated earnings claim.",
+        "cons": "None that outweighed the P&L gap."
+      }
+    ],
+    "beliefs": [
+      {
+        "statement": "The seller's profit figures were inflated against the P&L.",
+        "type": "assumption",
+        "confidence": 0.85,
+        "state": "confirmed",
+        "is_bottleneck": true,
+        "evidence": [
+          {
+            "quote": "The P&L does not support the profit figure in the teaser. I am passing.",
+            "source_id": "s-riv-1"
+          }
+        ]
+      }
+    ],
+    "conditions": [
+      {
+        "id": "c-riv-term",
+        "type": "term",
+        "rule": "If the P&L supports the ask, then $120k is in play.",
+        "version": "V1",
+        "price": "120000",
+        "currency": "USD",
+        "my_position": "Only proceed if the P&L supports the ask.",
+        "their_position": "$120k ask on stated trailing profit.",
+        "walk_away": "Walk away if the P&L does not support the ask.",
+        "confirmation": "proposed"
+      },
+      {
+        "id": "c-riv-walk",
+        "type": "walk-away",
+        "rule": "If the P&L does not support the ask, then walk away."
+      },
+      {
+        "id": "c-riv-me",
+        "type": "commitment",
+        "rule": "If I pass, then I send a pass note to the broker by 16 Oct 2026.",
+        "owner": "me",
+        "due_date": "2026-10-16",
+        "status": "done"
+      }
+    ],
+    "consequences": [
+      {
+        "id": "r1",
+        "option": "Do nothing",
+        "order": "first",
+        "direction": "good",
+        "probability": 0.8,
+        "impact": "high",
+        "description": "An overpay on inflated profit is avoided.",
+        "therefore": "r2"
+      },
+      {
+        "id": "r2",
+        "option": "Do nothing",
+        "order": "second",
+        "direction": "good",
+        "probability": 0.6,
+        "impact": "medium",
+        "description": "Time is freed for listings whose P&L holds up."
+      }
+    ],
+    "people": [
+      {
+        "name": "Broker",
+        "organisation": "Example Brokers",
+        "role": "broker",
+        "relationship": "agent",
+        "wants": "A buyer at the $120k ask."
+      }
+    ],
+    "result": {
+      "chosen": "Do nothing",
+      "why": "The P&L did not support the teaser profit, which was the walk-away trigger.",
+      "what_happened": "Later price cuts on the same listing supported the call.",
+      "learned": "Teaser profit is a Belief to test against the P&L before any offer.",
+      "decision_quality": "good",
+      "outcome_quality": "good"
+    },
+    "sources": [
+      {
+        "id": "s-riv-1",
+        "type": "email",
+        "external_id": "thread-riv-pass",
+        "link": "https://example.com/mail/riv-pass",
+        "captured_at": "2026-10-15"
+      },
+      {
+        "id": "s-riv-2",
+        "type": "document",
+        "external_id": "doc-riv-pl",
+        "link": "https://example.com/docs/riv-pl",
+        "captured_at": "2026-10-14"
+      }
+    ],
+    "events": []
+  },
+  {
+    "id": "northwind",
+    "question": "Renew the Industry Brief subscription for another 12 months?",
+    "category": "Vendor",
+    "kind": "Renew",
+    "owner": "me",
+    "waiting_on_me": false,
+    "reversible": "two-way door",
+    "status": "Reviewed",
+    "decided_option": "Renew for 12 months",
+    "decided_at": "2026-06-02",
+    "options": [
+      {
+        "label": "Renew for 12 months",
+        "pros": "Keeps a research feed in place.",
+        "cons": "Only pays if it is used most weeks."
+      },
+      {
+        "label": "Do nothing",
+        "pros": "Stops the annual fee.",
+        "cons": "Loses the archive."
+      }
+    ],
+    "beliefs": [
+      {
+        "statement": "The subscription will be used most weeks.",
+        "type": "assumption",
+        "confidence": 0.7,
+        "state": "wrong",
+        "is_bottleneck": true,
+        "evidence": [
+          {
+            "quote": "Renewing for a year. I have been using this most weeks.",
+            "source_id": "s-nw-1"
+          }
+        ]
+      }
+    ],
+    "conditions": [
+      {
+        "id": "c-nw-term",
+        "type": "term",
+        "rule": "If it will be used most weeks, then renew at $1,800 for 12 months.",
+        "version": "V1",
+        "price": "1800",
+        "currency": "USD",
+        "start_date": "2026-06-02",
+        "end_date": "2027-06-02",
+        "my_position": "Renew if it will be used most weeks.",
+        "their_position": "$1,800 for a further 12 months.",
+        "walk_away": "Do not renew if use is sporadic.",
+        "confirmation": "confirmed"
+      },
+      {
+        "id": "c-nw-me",
+        "type": "commitment",
+        "rule": "If I renew, then I pay the annual fee by 2 Jun 2026.",
+        "owner": "me",
+        "due_date": "2026-06-02",
+        "status": "done"
+      }
+    ],
+    "consequences": [
+      {
+        "id": "n1",
+        "option": "Renew for 12 months",
+        "order": "first",
+        "direction": "bad",
+        "probability": 0.6,
+        "impact": "medium",
+        "description": "A prepaid year has little value if weekly use does not hold."
+      }
+    ],
+    "people": [
+      {
+        "name": "Billing contact",
+        "organisation": "Industry Brief",
+        "role": "billing",
+        "relationship": "vendor",
+        "wants": "An annual renewal at $1,800."
+      }
+    ],
+    "result": {
+      "chosen": "Renew for 12 months",
+      "why": "The weekly-use Belief was treated as strong enough to renew.",
+      "what_happened": "The subscription was barely used after renewal.",
+      "learned": "Usage Beliefs should be tested on recent behaviour, not on the intention to use more.",
+      "decision_quality": "poor",
+      "outcome_quality": "poor"
+    },
+    "sources": [
+      {
+        "id": "s-nw-1",
+        "type": "email",
+        "external_id": "thread-nw-renew",
+        "link": "https://example.com/mail/nw-renew",
+        "captured_at": "2026-06-02"
+      }
+    ],
+    "events": []
+  },
+  {
+    "id": "oakpine",
+    "question": "Take an £8k strategy retainer marketed as two hours a week?",
+    "category": "Vendor",
+    "kind": "Choose",
+    "owner": "me",
+    "waiting_on_me": false,
+    "reversible": "two-way door",
+    "status": "Closed",
+    "decided_option": "Do nothing",
+    "decided_at": "2026-09-08",
+    "options": [
+      {
+        "label": "Take the retainer",
+        "pros": "Would have added a named advisor.",
+        "cons": "The two-hour claim did not survive a scope read."
+      },
+      {
+        "label": "Do nothing",
+        "pros": "Avoids a workload that looked closer to a day a week.",
+        "cons": "No advisory cover from this firm."
+      }
+    ],
+    "beliefs": [
+      {
+        "statement": "The retainer is only about two hours a week.",
+        "type": "assumption",
+        "confidence": 0.3,
+        "state": "wrong",
+        "is_bottleneck": true,
+        "evidence": [
+          {
+            "quote": "The scope note implies closer to a day a week, not two hours. I will pass.",
+            "source_id": "s-op-1"
+          }
+        ]
+      }
+    ],
+    "conditions": [
+      {
+        "id": "c-op-term",
+        "type": "term",
+        "rule": "If the work stays near two hours a week, then £8k for three months is acceptable.",
+        "version": "V1",
+        "price": "8000",
+        "currency": "GBP",
+        "my_position": "Only proceed if the work stays near two hours a week.",
+        "their_position": "£8k for three months, described as two hours a week.",
+        "walk_away": "Walk away if the real load looks like a day a week.",
+        "confirmation": "proposed"
+      },
+      {
+        "id": "c-op-walk",
+        "type": "walk-away",
+        "rule": "If the real load looks like a day a week, then walk away."
+      }
+    ],
+    "consequences": [
+      {
+        "id": "o1",
+        "option": "Take the retainer",
+        "order": "first",
+        "direction": "bad",
+        "probability": 0.7,
+        "impact": "high",
+        "description": "A day a week is absorbed under a two-hour label.",
+        "therefore": "o2"
+      },
+      {
+        "id": "o2",
+        "option": "Take the retainer",
+        "order": "second",
+        "direction": "bad",
+        "probability": 0.6,
+        "impact": "medium",
+        "description": "Other Decisions lose a day a week for three months."
+      }
+    ],
+    "people": [
+      {
+        "name": "Principal",
+        "organisation": "Oak & Pine",
+        "role": "principal",
+        "relationship": "vendor",
+        "wants": "An £8k, three-month retainer."
+      }
+    ],
+    "result": {
+      "chosen": "Do nothing",
+      "why": "The hours claim was the walk-away; the scope note showed a much heavier load.",
+      "what_happened": "The retainer was declined. The two-hour Belief was marked wrong.",
+      "learned": "Scope notes are the Belief to test, not the marketing hours claim.",
+      "decision_quality": "good",
+      "outcome_quality": "good"
+    },
+    "sources": [
+      {
+        "id": "s-op-1",
+        "type": "email",
+        "external_id": "thread-op-pass",
+        "link": "https://example.com/mail/op-pass",
+        "captured_at": "2026-09-08"
+      }
+    ],
+    "events": []
+  },
+  {
+    "id": "typelab",
+    "question": "Buy the typelab.io domain at $800 after comparable sales looked fair?",
+    "category": "Domain",
+    "kind": "Negotiate",
+    "owner": "me",
+    "waiting_on_me": false,
+    "reversible": "two-way door",
+    "status": "Closed",
+    "decided_option": "Buy at $800",
+    "decided_at": "2026-08-12",
+    "options": [
+      {
+        "label": "Buy at $800",
+        "pros": "Price sat inside recent comparable sales.",
+        "cons": "The intended site was not yet scheduled."
+      },
+      {
+        "label": "Do nothing",
+        "pros": "No cash out if the project slipped.",
+        "cons": "The name might have sold."
+      }
+    ],
+    "beliefs": [
+      {
+        "statement": "$800 is inside a fair range given recent comparable sales.",
+        "type": "fact",
+        "confidence": 0.75,
+        "state": "confirmed",
+        "is_bottleneck": true,
+        "evidence": [
+          {
+            "quote": "Comparable .io sales for short brandable names have been landing between $600 and $1,200.",
+            "source_id": "s-tl-1"
+          }
+        ]
+      }
+    ],
+    "conditions": [
+      {
+        "id": "c-tl-term",
+        "type": "term",
+        "rule": "If comparables stay in the $600 to $1,200 band, then $800 is an acceptable buy.",
+        "version": "V1",
+        "price": "800",
+        "currency": "USD",
+        "my_position": "Buy at $800 if comparables support it.",
+        "their_position": "$800 asking price.",
+        "walk_away": "Walk away above $1,000.",
+        "confirmation": "confirmed"
+      },
+      {
+        "id": "c-tl-me",
+        "type": "commitment",
+        "rule": "If I buy, then I pay $800 on 12 Aug 2026.",
+        "owner": "me",
+        "due_date": "2026-08-12",
+        "status": "done"
+      }
+    ],
+    "consequences": [
+      {
+        "id": "t1",
+        "option": "Buy at $800",
+        "order": "first",
+        "direction": "good",
+        "probability": 0.7,
+        "impact": "medium",
+        "description": "A fair-priced name is secured.",
+        "but": "t2"
+      },
+      {
+        "id": "t2",
+        "option": "Buy at $800",
+        "order": "second",
+        "direction": "bad",
+        "probability": 0.4,
+        "impact": "medium",
+        "description": "The intended site may slip, leaving the name unused."
+      }
+    ],
+    "people": [
+      {
+        "name": "Domain holder",
+        "organisation": "Independent",
+        "role": "seller",
+        "relationship": "counterparty",
+        "wants": "A clean $800 sale."
+      }
+    ],
+    "result": {
+      "chosen": "Buy at $800",
+      "why": "Comparables supported $800, which was inside the walk-away.",
+      "what_happened": "The intended site was delayed by a year, so the name sat unused. The price still looks fair.",
+      "learned": "A good call can have a poor short-term outcome when a later project slips. Score the call on the Beliefs at the time, not on luck afterwards.",
+      "decision_quality": "good",
+      "outcome_quality": "poor"
+    },
+    "sources": [
+      {
+        "id": "s-tl-1",
+        "type": "email",
+        "external_id": "thread-tl-comparables",
+        "link": "https://example.com/mail/tl-comparables",
+        "captured_at": "2026-08-10"
+      },
+      {
+        "id": "s-tl-2",
+        "type": "email",
+        "external_id": "thread-tl-close",
+        "link": "https://example.com/mail/tl-close",
+        "captured_at": "2026-08-12"
+      }
+    ],
+    "events": []
+  },
+  {
+    "id": "smartsync",
+    "question": "Make an opening offer on smartsync.io?",
+    "category": "Domain",
+    "kind": "Negotiate",
+    "owner": "me",
+    "deadline": "2027-01-15",
+    "waiting_on_me": false,
+    "reversible": "two-way door",
+    "status": "Snoozed",
+    "options": [
+      {
+        "label": "Make an opening offer in January",
+        "pros": "Keeps a name in play without spending now.",
+        "cons": "The name may go in the meantime."
+      },
+      {
+        "label": "Do nothing",
+        "pros": "Clears the ledger.",
+        "cons": "Loses the option on the name."
+      }
+    ],
+    "beliefs": [
+      {
+        "statement": "The domain will still be available in mid-January.",
+        "type": "assumption",
+        "confidence": 0.5,
+        "state": "untested",
+        "is_bottleneck": true,
+        "evidence": [
+          {
+            "quote": "Park this until mid-January and look again after the current domain talks settle.",
+            "source_id": "s-ss-1"
+          }
+        ]
+      }
+    ],
+    "conditions": [
+      {
+        "id": "c-ss-trig",
+        "type": "trigger",
+        "rule": "If 15 Jan 2027 arrives, then reopen the enquiry."
+      }
+    ],
+    "consequences": [
+      {
+        "id": "ss1",
+        "option": "Make an opening offer in January",
+        "order": "first",
+        "direction": "bad",
+        "probability": 0.4,
+        "impact": "medium",
+        "description": "The name is sold before the snooze ends."
+      }
+    ],
+    "people": [],
+    "sources": [
+      {
+        "id": "s-ss-1",
+        "type": "chat",
+        "external_id": "chat-ss-park",
+        "link": "https://example.com/chat/ss-park",
+        "captured_at": "2026-11-16"
+      },
+      {
+        "id": "s-ss-2",
+        "type": "calendar",
+        "external_id": "event-ss-reopen",
+        "link": "https://example.com/calendar/ss-reopen",
+        "captured_at": "2026-11-16"
+      }
+    ],
+    "events": [
+      {
+        "title": "Reopen smartsync.io enquiry",
+        "start": "2027-01-15"
+      }
+    ]
+  },
+  {
+    "id": "teaser",
+    "question": "Is this unprofitable browser-extension teaser worth any time?",
+    "category": "Acquisition",
+    "kind": "Negotiate",
+    "owner": "me",
+    "waiting_on_me": false,
+    "reversible": "two-way door",
+    "status": "Dismissed",
+    "decided_option": "Do nothing",
+    "decided_at": "2026-11-19",
+    "options": [
+      {
+        "label": "Do nothing",
+        "pros": "No earnings, no reason to engage.",
+        "cons": "None recorded."
+      }
+    ],
+    "beliefs": [
+      {
+        "statement": "The listing has no trailing revenue worth diligence.",
+        "type": "fact",
+        "confidence": 0.9,
+        "state": "confirmed",
+        "is_bottleneck": true,
+        "evidence": [
+          {
+            "quote": "No profit, no trailing revenue worth a look. Dismissing the teaser.",
+            "source_id": "s-teaser-1"
+          }
+        ]
+      }
+    ],
+    "conditions": [],
+    "consequences": [
+      {
+        "id": "x1",
+        "option": "Do nothing",
+        "order": "first",
+        "direction": "good",
+        "probability": 0.95,
+        "impact": "low",
+        "description": "No time is spent on a teaser with no earnings."
+      }
+    ],
+    "people": [],
+    "sources": [
+      {
+        "id": "s-teaser-1",
+        "type": "email",
+        "external_id": "thread-teaser",
+        "link": "https://example.com/mail/teaser",
+        "captured_at": "2026-11-19"
+      }
+    ],
+    "events": []
+  }
+];
+  </script>
+  <script>
+(function () {
+  const LIFECYCLE = ["Detected", "Open", "Decided", "Acting", "Reviewed", "Closed"];
+  const SIDE_STATES = ["Dismissed", "Snoozed", "Gone quiet"];
+  const DEFAULT_GROUPS = {
+    options: false,
+    beliefs: true,
+    conditions: true,
+    consequences: true,
+    people: false,
+    result: false,
+    sources: true
+  };
+  const VIEW_OPTIONS = [
+    { value: "all", label: "All decisions" },
+    { value: "waiting", label: "Waiting on me" },
+    { value: "quiet", label: "Gone quiet" },
+    { value: "commitments", label: "Commitments" },
+    { value: "decided", label: "Decided log" },
+    { value: "terms", label: "Walk-away and offers" },
+    { value: "calibration", label: "Calibration" },
+    { value: "schema", label: "Ontology schema" }
+  ];
+  const MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+
+  const state = {
+    view: "all",
+    kindFilter: "All",
+    statusFilter: "All",
+    sortBy: "Deadline",
+    groups: Object.assign({}, DEFAULT_GROUPS),
+    selectedId: "hit-music"
+  };
+
+  function esc(value) {
+    return String(value == null ? "" : value)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+  function parseDay(iso) {
+    return new Date(iso + "T00:00:00+04:00").getTime();
+  }
+  function formatDay(iso) {
+    if (!iso) return "—";
+    const d = new Date(iso + "T00:00:00+04:00");
+    return d.getDate() + " " + MONTHS[d.getMonth()] + " " + d.getFullYear();
+  }
+  function lastCaptured(d) {
+    if (!d.sources || d.sources.length === 0) return undefined;
+    return d.sources.reduce(function (latest, s) {
+      return s.captured_at > latest ? s.captured_at : latest;
+    }, d.sources[0].captured_at);
+  }
+  function sourceById(d, id) {
+    return (d.sources || []).find(function (s) { return s.id === id; });
+  }
+  function sourceLine(src) {
+    return src.type + " · " + src.external_id + " · " + src.link + " · " + formatDay(src.captured_at) + ", Dubai (UTC+4)";
+  }
+  function isSideState(status) {
+    return SIDE_STATES.indexOf(status) !== -1;
+  }
+  function statusTone(status) {
+    if (status === "Closed" || status === "Reviewed") return "success";
+    if (status === "Gone quiet" || status === "Snoozed") return "warning";
+    if (status === "Dismissed") return "neutral";
+    return "accent";
+  }
+  function commitmentTone(status) {
+    if (status === "done") return "success";
+    if (status === "broken") return "danger";
+    return "warning";
+  }
+  function beliefTone(st) {
+    if (st === "confirmed") return "success";
+    if (st === "wrong") return "danger";
+    return "neutral";
+  }
+  function qualityTone(q) {
+    return q === "good" ? "success" : "danger";
+  }
+  function money(price, currency) {
+    if (!price) return "—";
+    var n = Number(price);
+    if (!isFinite(n)) return String(price);
+    var symbol = currency === "GBP" ? "£" : currency === "USD" ? "$" : currency ? currency + " " : "";
+    return symbol + n.toLocaleString("en-GB");
+  }
+  function pct(n) {
+    return Math.round(n * 100) + "%";
+  }
+  function pill(tone, text) {
+    return '<span class="pill ' + tone + '">' + esc(text) + "</span>";
+  }
+  function currentTerm(d) {
+    var terms = (d.conditions || []).filter(function (c) { return c.type === "term"; });
+    if (terms.length === 0) return undefined;
+    var confirmed = terms.filter(function (c) { return c.confirmation === "confirmed"; });
+    var proposed = terms.filter(function (c) { return c.confirmation === "proposed"; });
+    if (proposed.length > 0) return proposed[proposed.length - 1];
+    if (confirmed.length > 0) return confirmed[confirmed.length - 1];
+    return terms[terms.length - 1];
+  }
+  function walkAway(d) {
+    return (d.conditions || []).find(function (c) { return c.type === "walk-away"; });
+  }
+  function bottleneck(d) {
+    return (d.beliefs || []).find(function (b) { return b.is_bottleneck; });
+  }
+  function topRisk(d) {
+    var bad = (d.consequences || []).filter(function (c) { return c.direction === "bad"; });
+    if (bad.length === 0) return undefined;
+    function rank(c) {
+      return (c.order === "first" ? 3 : c.order === "second" ? 2 : 1) +
+        (c.impact === "high" ? 3 : c.impact === "medium" ? 2 : 1) +
+        c.probability;
+    }
+    return bad.slice().sort(function (a, b) { return rank(b) - rank(a); })[0];
+  }
+  function beliefCell(d) {
+    if (!d.beliefs || d.beliefs.length === 0) return "—";
+    var untested = d.beliefs.filter(function (b) { return b.state === "untested"; }).length;
+    var confirmed = d.beliefs.filter(function (b) { return b.state === "confirmed"; }).length;
+    var wrong = d.beliefs.filter(function (b) { return b.state === "wrong"; }).length;
+    var b = bottleneck(d);
+    var neck = b ? " · bottleneck: " + b.statement : "";
+    return untested + " untested · " + confirmed + " confirmed · " + wrong + " wrong" + neck;
+  }
+  function conditionCellHtml(d) {
+    var term = currentTerm(d);
+    var walk = walkAway(d);
+    var termsBit = term
+      ? money(term.price, term.currency) + (term.confirmation ? " " + term.confirmation : "") +
+        (walk ? " · walk-away: " + walk.rule : term.walk_away ? " · walk-away: " + term.walk_away : "")
+      : walk ? "walk-away: " + walk.rule : "—";
+    var commits = (d.conditions || []).filter(function (c) { return c.type === "commitment"; });
+    var openMe = commits.filter(function (c) { return c.owner === "me" && c.status === "open"; }).length;
+    var openThem = commits.filter(function (c) { return c.owner === "them" && c.status === "open"; }).length;
+    var broken = commits.filter(function (c) { return c.status === "broken"; }).length;
+    var commitBit = commits.length === 0 ? "" : " · me " + openMe + " open · them " + openThem + " open";
+    var html = esc(termsBit + commitBit);
+    if (broken > 0) html += " · " + pill("danger", broken + " broken");
+    return html;
+  }
+  function consequenceCell(d) {
+    var risk = topRisk(d);
+    var second = (d.consequences || []).filter(function (c) { return c.order === "second" || c.order === "later"; }).length;
+    if (!risk && second === 0) return "—";
+    var riskBit = risk ? "Top risk: " + risk.description : "No first-order risk";
+    return riskBit + " · " + second + " second-order";
+  }
+  function sourceTypes(d) {
+    var types = [];
+    (d.sources || []).forEach(function (s) {
+      if (types.indexOf(s.type) === -1) types.push(s.type);
+    });
+    return types.length > 0 ? types.join(" · ") + " · " + d.sources.length : String((d.sources || []).length);
+  }
+  function groupsForView(view) {
+    var off = { options:false, beliefs:false, conditions:false, consequences:false, people:false, result:false, sources:false };
+    if (view === "waiting") return Object.assign(off, { conditions:true, sources:true });
+    if (view === "quiet") return Object.assign(off, { conditions:true, consequences:true, sources:true });
+    if (view === "commitments") return Object.assign(off, { conditions:true, beliefs:true });
+    if (view === "decided") return Object.assign(off, { result:true, beliefs:true, sources:true });
+    if (view === "terms") return Object.assign(off, { conditions:true, options:true });
+    if (view === "calibration") return Object.assign(off, { result:true, beliefs:true });
+    return Object.assign({}, DEFAULT_GROUPS);
+  }
+  function statusCounts() {
+    var counts = {};
+    LIFECYCLE.concat(SIDE_STATES).forEach(function (s) {
+      counts[s] = DECISIONS.filter(function (d) { return d.status === s; }).length;
+    });
+    return counts;
+  }
+  function filteredLedger() {
+    var rows = DECISIONS.slice();
+    var view = state.view;
+    if (view === "waiting") rows = rows.filter(function (d) { return d.waiting_on_me; });
+    if (view === "quiet") rows = rows.filter(function (d) { return d.status === "Gone quiet"; });
+    if (view === "commitments") rows = rows.filter(function (d) {
+      return (d.conditions || []).some(function (c) { return c.type === "commitment"; });
+    });
+    if (view === "decided") rows = rows.filter(function (d) { return Boolean(d.decided_option && d.decided_at); });
+    if (view === "terms") rows = rows.filter(function (d) {
+      return (d.conditions || []).some(function (c) { return c.type === "term" || c.type === "walk-away"; });
+    });
+    if (view === "calibration") rows = rows.filter(function (d) { return Boolean(d.result); });
+    if (view !== "quiet" && state.statusFilter !== "All") {
+      rows = rows.filter(function (d) { return d.status === state.statusFilter; });
+    }
+    if (state.kindFilter !== "All") rows = rows.filter(function (d) { return d.kind === state.kindFilter; });
+    function dir(iso) { return iso ? parseDay(iso) : Number.POSITIVE_INFINITY; }
+    rows.sort(function (a, b) {
+      if (view === "waiting" || state.sortBy === "Deadline") return dir(a.deadline) - dir(b.deadline);
+      if (state.sortBy === "Title") return a.question.localeCompare(b.question);
+      if (state.sortBy === "Kind") return a.kind.localeCompare(b.kind);
+      if (state.sortBy === "Status") return a.status.localeCompare(b.status);
+      var la = lastCaptured(a) || "";
+      var lb = lastCaptured(b) || "";
+      return lb.localeCompare(la);
+    });
+    return rows;
+  }
+  function applyView(next) {
+    state.view = next;
+    state.groups = groupsForView(next);
+    state.statusFilter = next === "quiet" ? "Gone quiet" : "All";
+    if (next === "waiting" || next === "commitments") state.sortBy = "Deadline";
+    else if (next === "decided" || next === "calibration") state.sortBy = "Last source";
+    else state.sortBy = "Deadline";
+  }
+  function viewCaption(view) {
+    var calibrated = DECISIONS.filter(function (d) { return d.result; });
+    var goodCalls = calibrated.filter(function (d) { return d.result && d.result.decision_quality === "good"; }).length;
+    var luckyMiss = calibrated.filter(function (d) {
+      return d.result && d.result.decision_quality === "good" && d.result.outcome_quality === "poor";
+    }).length;
+    return {
+      all: "Example data. The table is the Decision ledger, built on seven core objects. Turn column groups on or off; a wide set scrolls sideways. Dates are in Dubai (UTC+4).",
+      waiting: "Saved filter: Decision.waiting_on_me is true, ranked by deadline, soonest first.",
+      quiet: "Saved filter: Decision.status is the side state Gone quiet.",
+      commitments: "Saved filter: Decisions that have a Condition of type commitment. Broken commitments are flagged.",
+      decided: "Saved filter: Decisions with decided_option and decided_at. Result is recorded once the Decision is Reviewed or Closed.",
+      terms: "Saved filter: Decisions with a Condition of type term or walk-away. Current terms are the latest proposed amendment if one exists, otherwise the confirmed term.",
+      calibration: "Saved filter: Decisions with a Result. " + goodCalls + " of " + calibrated.length + " have good decision_quality. " + luckyMiss + " is a good call with a poor outcome.",
+      schema: "Seven core objects, plus Source and Event as supporting plumbing. Assumed fields and relationship names are labelled."
+    }[view];
+  }
+  function optionSelect(id, label, options, value) {
+    var html = '<label class="field"><span>' + esc(label) + "</span><select id=\"" + id + "\">";
+    options.forEach(function (opt) {
+      var v = typeof opt === "string" ? opt : opt.value;
+      var l = typeof opt === "string" ? opt : opt.label;
+      html += '<option value="' + esc(v) + '"' + (v === value ? " selected" : "") + ">" + esc(l) + "</option>";
+    });
+    return html + "</select></label>";
+  }
+  function statusHtml(status) {
+    var p = pill(statusTone(status), status);
+    return isSideState(status) ? p + ' <span class="muted">side state</span>' : p;
+  }
+  function renderStatusFilter() {
+    var counts = statusCounts();
+    var items = ["All"].concat(LIFECYCLE, ["|"], SIDE_STATES);
+    return items.map(function (label) {
+      if (label === "|") return '<span class="side-label">Side states</span>';
+      var count = label === "All" ? DECISIONS.length : (counts[label] || 0);
+      var pressed = state.statusFilter === label ? "true" : "false";
+      return '<button type="button" class="chip" data-status="' + esc(label) + '" aria-pressed="' + pressed + '">' +
+        esc(label + " " + count) + "</button>";
+    }).join("");
+  }
+  function renderToggles() {
+    return ["options","beliefs","conditions","consequences","people","result","sources"].map(function (key) {
+      var label = key.charAt(0).toUpperCase() + key.slice(1);
+      return '<label class="toggle"><input type="checkbox" data-group="' + key + '"' +
+        (state.groups[key] ? " checked" : "") + "> <span class=\"toggle-label\">" + label + "</span></label>";
+    }).join("");
+  }
+  function ledgerColumns() {
+    var columns = [
+      { key: "decision", label: "Decision", align: "start" },
+      { key: "status", label: "status", align: "end" },
+      { key: "deadline", label: "deadline", align: "end" },
+      { key: "waiting", label: "waiting_on_me", align: "end" },
+      { key: "reversible", label: "reversible", align: "end" }
+    ];
+    if (state.groups.options) columns.push({ key: "options", label: "Options", align: "start" });
+    if (state.groups.beliefs) columns.push({ key: "beliefs", label: "Beliefs", align: "start" });
+    if (state.groups.conditions) columns.push({ key: "conditions", label: "Conditions", align: "start" });
+    if (state.groups.consequences) columns.push({ key: "consequences", label: "Consequences", align: "start" });
+    if (state.groups.people) columns.push({ key: "people", label: "People", align: "start" });
+    if (state.groups.result) columns.push({ key: "result", label: "Result", align: "start" });
+    if (state.groups.sources) columns.push({ key: "sources", label: "Sources", align: "start" });
+    columns.push({ key: "open", label: "", align: "end" });
+    return columns;
+  }
+  function rowCells(d) {
+    var cells = {
+      decision: esc(d.question),
+      status: statusHtml(d.status),
+      deadline: esc(d.deadline ? formatDay(d.deadline) : "—"),
+      waiting: d.waiting_on_me ? pill("warning", "Yes") : "No",
+      reversible: esc(d.reversible),
+      options: esc((d.options || []).length + ": " + (d.options || []).map(function (o) { return o.label; }).join("; ")),
+      beliefs: esc(beliefCell(d)),
+      conditions: conditionCellHtml(d),
+      consequences: esc(consequenceCell(d)),
+      people: esc((d.people || []).length > 0 ? d.people.map(function (p) { return p.name + " (" + p.organisation + ")"; }).join(" · ") : "—"),
+      result: esc(d.result ? d.result.chosen + " · decision " + d.result.decision_quality + " · outcome " + d.result.outcome_quality : "—"),
+      sources: esc(sourceTypes(d)),
+      open: '<button type="button" class="primary" data-open="' + esc(d.id) + '">Open</button>'
+    };
+    return cells;
+  }
+  function renderTable(rows) {
+    if (rows.length === 0) return '<p class="empty">No decisions match this filter.</p>';
+    var cols = ledgerColumns();
+    var thead = "<thead><tr>" + cols.map(function (c) {
+      return '<th class="' + c.align + '">' + esc(c.label) + "</th>";
+    }).join("") + "</tr></thead>";
+    var body = rows.map(function (d) {
+      var cells = rowCells(d);
+      var tds = cols.map(function (c) {
+        return '<td class="' + c.align + '">' + cells[c.key] + "</td>";
+      }).join("");
+      return '<tr data-selected="' + (d.id === state.selectedId ? "true" : "false") + '">' + tds + "</tr>";
+    }).join("");
+    return '<div class="table-wrap hint ledger-table"><table>' + thead + "<tbody>" + body + "</tbody></table></div>";
+  }
+  function cardExtras(d) {
+    var bits = [];
+    if (state.groups.options) bits.push("<strong>Options.</strong> " + esc(rowCells(d).options));
+    if (state.groups.beliefs) bits.push("<strong>Beliefs.</strong> " + esc(beliefCell(d)));
+    if (state.groups.conditions) bits.push("<strong>Conditions.</strong> " + conditionCellHtml(d));
+    if (state.groups.consequences) bits.push("<strong>Consequences.</strong> " + esc(consequenceCell(d)));
+    if (state.groups.people) bits.push("<strong>People.</strong> " + rowCells(d).people);
+    if (state.groups.result) bits.push("<strong>Result.</strong> " + rowCells(d).result);
+    if (state.groups.sources) bits.push("<strong>Sources.</strong> " + rowCells(d).sources);
+    return bits.map(function (b) { return '<p class="more">' + b + "</p>"; }).join("");
+  }
+  function renderCards(rows) {
+    if (rows.length === 0) return "";
+    return '<div class="cards">' + rows.map(function (d) {
+      return '<article class="card" data-selected="' + (d.id === state.selectedId ? "true" : "false") + '">' +
+        "<h3>" + esc(d.question) + "</h3>" +
+        '<dl class="meta">' +
+          "<div><dt>status</dt><dd>" + statusHtml(d.status) + "</dd></div>" +
+          "<div><dt>deadline</dt><dd>" + esc(d.deadline ? formatDay(d.deadline) : "—") + "</dd></div>" +
+          "<div><dt>waiting_on_me</dt><dd>" + (d.waiting_on_me ? pill("warning", "Yes") : "No") + "</dd></div>" +
+          "<div><dt>reversible</dt><dd>" + esc(d.reversible) + "</dd></div>" +
+        "</dl>" +
+        cardExtras(d) +
+        '<button type="button" class="primary" data-open="' + esc(d.id) + '">Open</button>' +
+      "</article>";
+    }).join("") + "</div>";
+  }
+  function props(items) {
+    return '<dl class="props">' + items.map(function (it) {
+      return "<div><dt>" + esc(it.label) + "</dt><dd>" + it.value + "</dd></div>";
+    }).join("") + "</dl>";
+  }
+  function simpleTable(columns, rows, aligns, compact) {
+    var head = "<thead><tr>" + columns.map(function (c, i) {
+      return '<th class="' + (aligns && aligns[i] === "end" ? "end" : "start") + '">' + esc(c) + "</th>";
+    }).join("") + "</tr></thead>";
+    var body = rows.map(function (row) {
+      return "<tr>" + row.map(function (cell, i) {
+        return '<td class="' + (aligns && aligns[i] === "end" ? "end" : "start") + '">' + cell + "</td>";
+      }).join("") + "</tr>";
+    }).join("");
+    return '<div class="table-wrap hint' + (compact ? " compact" : "") + '"><table>' + head + "<tbody>" + body + "</tbody></table></div>";
+  }
+  function consequenceChain(consequences) {
+    var byId = {};
+    consequences.forEach(function (c) { byId[c.id] = c; });
+    var roots = consequences.filter(function (c) { return c.order === "first"; });
+    var options = [];
+    roots.forEach(function (c) { if (options.indexOf(c.option) === -1) options.push(c.option); });
+    function node(c) {
+      return '<div class="chain-node ' + esc(c.direction) + '"><div class="chain-meta">' +
+        esc(c.order + " · " + c.direction + " · p " + pct(c.probability) + " · impact " + c.impact) +
+        "</div><div>" + esc(c.description) + "</div></div>";
+    }
+    return '<div class="chain">' + options.map(function (option) {
+      var rows = roots.filter(function (c) { return c.option === option; }).map(function (c) {
+        var nextId = c.therefore || c.but;
+        var next = nextId ? byId[nextId] : undefined;
+        var link = c.therefore ? "therefore" : c.but ? "but" : undefined;
+        return '<div class="chain-row">' + node(c) +
+          (next && link ? '<span class="chain-link">' + esc(link) + "</span>" + node(next) : "") +
+        "</div>";
+      }).join("");
+      return '<div><div class="chain-option">' + esc(option) + "</div>" + rows + "</div>";
+    }).join("") + "</div>";
+  }
+  function renderDetail(selected) {
+    var termConditions = (selected.conditions || []).filter(function (c) { return c.type === "term"; });
+    var otherConditions = (selected.conditions || []).filter(function (c) { return c.type !== "term"; });
+    var parts = [];
+    parts.push(simpleTable(
+      ["Object", "Count"],
+      [
+        ["Option", String((selected.options || []).length)],
+        ["Belief", String((selected.beliefs || []).length)],
+        ["Condition", String((selected.conditions || []).length)],
+        ["Consequence", String((selected.consequences || []).length)],
+        ["Person", String((selected.people || []).length)],
+        ["Result", selected.result ? "1" : "0"],
+        ["Source (plumbing)", String((selected.sources || []).length)],
+        ["Event (plumbing)", String((selected.events || []).length)]
+      ],
+      ["start", "end"],
+      true
+    ));
+    parts.push('<div class="nested"><h3>Decision</h3>' + props([
+      { label: "question", value: esc(selected.question) },
+      { label: "category", value: esc(selected.category) },
+      { label: "kind", value: esc(selected.kind) },
+      { label: "owner", value: esc(selected.owner) },
+      { label: "deadline", value: esc(selected.deadline ? formatDay(selected.deadline) + ", Dubai (UTC+4)" : "—") },
+      { label: "waiting_on_me", value: selected.waiting_on_me ? pill("warning", "Yes") : "No" },
+      { label: "reversible", value: esc(selected.reversible) },
+      { label: "status", value: statusHtml(selected.status) },
+      { label: "decided_option", value: esc(selected.decided_option || "—") },
+      { label: "decided_at", value: esc(selected.decided_at ? formatDay(selected.decided_at) + ", Dubai (UTC+4)" : "—") }
+    ]) + "</div>");
+
+    if ((selected.options || []).length > 0) {
+      parts.push('<div class="nested"><h3>Option</h3><p class="caption">Every Decision includes a Do nothing option.</p>' +
+        simpleTable(
+          ["label", "pros", "cons"],
+          selected.options.map(function (o) {
+            var label = o.label === selected.decided_option ? o.label + " (decided_option)" : o.label;
+            return [esc(label), esc(o.pros), esc(o.cons)];
+          })
+        ) + "</div>");
+    }
+    if ((selected.beliefs || []).length > 0) {
+      var beliefs = selected.beliefs.map(function (b) {
+        var ev = (b.evidence || []).map(function (e) {
+          var src = sourceById(selected, e.source_id);
+          return '<blockquote class="quote"><p>' + esc(e.quote) + "</p><cite>" +
+            esc(src ? sourceLine(src) : e.source_id) + "</cite></blockquote>";
+        }).join("");
+        return '<div class="nested"><h3>' + esc(b.statement) + "</h3>" + props([
+          { label: "type", value: esc(b.type) },
+          { label: "confidence", value: esc(pct(b.confidence)) },
+          { label: "state", value: pill(beliefTone(b.state), b.state) },
+          { label: "is_bottleneck", value: b.is_bottleneck ? pill("warning", "Yes") : "No" }
+        ]) + ev + "</div>";
+      }).join("");
+      parts.push('<div class="nested"><h3>Belief</h3><p class="caption">evidence is a quote plus a Source. is_bottleneck marks the Belief that currently blocks the Decision.</p>' + beliefs + "</div>");
+    }
+    if ((selected.conditions || []).length > 0) {
+      var termTable = termConditions.length ? simpleTable(
+        ["version","rule","price","dates","my_position","their_position","walk_away","confirmation","PROPOSES_AMENDMENT_TO"],
+        termConditions.map(function (c) {
+          var target = c.proposes_amendment_to
+            ? selected.conditions.find(function (x) { return x.id === c.proposes_amendment_to; })
+            : undefined;
+          var dates = [c.start_date ? formatDay(c.start_date) : "", c.end_date ? formatDay(c.end_date) : ""].filter(Boolean).join(" → ") || "—";
+          return [
+            esc(c.version || "—"), esc(c.rule), esc(money(c.price, c.currency)), esc(dates),
+            esc(c.my_position || "—"), esc(c.their_position || "—"), esc(c.walk_away || "—"),
+            esc(c.confirmation || "—"), esc(target ? (target.version || target.id) : "—")
+          ];
+        }),
+        ["start","start","end","end","start","start","start","end","start"]
+      ) : "";
+      var otherTable = otherConditions.length ? simpleTable(
+        ["type","rule","owner","due_date","status"],
+        otherConditions.map(function (c) {
+          return [
+            esc(c.type),
+            esc(c.rule),
+            esc(c.owner || "—"),
+            esc(c.due_date ? formatDay(c.due_date) : "—"),
+            c.status ? pill(commitmentTone(c.status), c.status) : "—"
+          ];
+        }),
+        ["start","start","end","end","end"]
+      ) : "";
+      parts.push('<div class="nested"><h3>Condition</h3><p class="caption">An if-then rule. Term Conditions are versioned. PROPOSES_AMENDMENT_TO links a proposed term to the earlier version. A commitment has owner, due_date and status.</p>' + termTable + otherTable + "</div>");
+    }
+    if ((selected.consequences || []).length > 0) {
+      parts.push('<div class="nested"><h3>Consequence</h3><p class="caption">Linked to an Option. Risks are bad Consequences. but and therefore chain first-order effects into second-order ones.</p>' +
+        simpleTable(
+          ["Option","order","direction","probability","impact","description","but","therefore"],
+          selected.consequences.map(function (c) {
+            var butTo = c.but ? selected.consequences.find(function (x) { return x.id === c.but; }) : undefined;
+            var thereforeTo = c.therefore ? selected.consequences.find(function (x) { return x.id === c.therefore; }) : undefined;
+            return [
+              esc(c.option), esc(c.order), esc(c.direction), esc(pct(c.probability)), esc(c.impact),
+              esc(c.description), esc(butTo ? butTo.description : "—"), esc(thereforeTo ? thereforeTo.description : "—")
+            ];
+          }),
+          ["start","end","end","end","end","start","start","start"]
+        ) +
+        "<p class=\"note\">First and second-order chain, with but and therefore.</p>" +
+        consequenceChain(selected.consequences) +
+      "</div>");
+    }
+    if ((selected.people || []).length > 0) {
+      parts.push('<div class="nested"><h3>Person</h3>' + simpleTable(
+        ["name","organisation","role","relationship","what they want"],
+        selected.people.map(function (p) {
+          return [esc(p.name), esc(p.organisation), esc(p.role), esc(p.relationship), esc(p.wants)];
+        })
+      ) + "</div>");
+    }
+    if (selected.result) {
+      var r = selected.result;
+      parts.push('<div class="nested"><h3>Result</h3><p class="caption">decision_quality is scored separately from outcome_quality, so a good call with bad luck is still a good call.</p>' + props([
+        { label: "what was chosen", value: esc(r.chosen) },
+        { label: "why", value: esc(r.why) },
+        { label: "what happened", value: esc(r.what_happened) },
+        { label: "what was learned", value: esc(r.learned) },
+        { label: "decision_quality", value: pill(qualityTone(r.decision_quality), r.decision_quality) },
+        { label: "outcome_quality", value: pill(qualityTone(r.outcome_quality), r.outcome_quality) }
+      ]) + "</div>");
+    }
+    if ((selected.sources || []).length > 0) {
+      parts.push('<div class="nested"><h3>Source</h3><p class="caption">Supporting plumbing, not a core object.</p>' + simpleTable(
+        ["type","external_id","link","captured_at"],
+        selected.sources.map(function (s) {
+          return [esc(s.type), esc(s.external_id), '<a href="' + esc(s.link) + '">' + esc(s.link) + "</a>", esc(formatDay(s.captured_at) + ", Dubai (UTC+4)")];
+        }),
+        ["start","start","start","end"]
+      ) + "</div>");
+    }
+    if ((selected.events || []).length > 0) {
+      parts.push('<div class="nested"><h3>Event</h3><p class="caption">Supporting plumbing, not a core object. From Calendar. title and start are assumed field names.</p>' + simpleTable(
+        ["title","start"],
+        selected.events.map(function (ev) {
+          return [esc(ev.title), esc(formatDay(ev.start) + ", Dubai (UTC+4)")];
+        }),
+        ["start","end"],
+        true
+      ) + "</div>");
+    }
+    return parts.join("");
+  }
+  function renderSchema() {
+    var objects = simpleTable(
+      ["Object","Fields","Notes"],
+      [
+        ["Decision","question, category, kind, owner, deadline, waiting_on_me, reversible, status, decided_option, decided_at","Primary object. reversible is a one-way or two-way door. kind values such as Negotiate, Choose, Build and Renew are examples."],
+        ["Option","label, pros, cons","Every Decision always includes a Do nothing option."],
+        ["Belief","statement, type, confidence, state, is_bottleneck, evidence","type is fact, assumption or constraint. state is untested, confirmed or wrong. evidence is a quote plus a Source. Replaces Assumption and Evidence."],
+        ["Condition","rule, type, and type-specific fields","An if-then rule. type is term, dependency, trigger, walk-away or commitment. Term Conditions are versioned: price, currency, dates, my_position, their_position, walk_away, proposed or confirmed, and PROPOSES_AMENDMENT_TO. A commitment has owner (me or them), due_date and status (open, done or broken). Replaces Terms and Commitment."],
+        ["Consequence","option, order, direction, probability, impact, plus but and therefore links","Linked to an Option. order is first, second or later. direction is good or bad. Risks are bad Consequences. Replaces Risk."],
+        ["Person","name, organisation, role, relationship, and what they want","Organisation is a field on Person, not a separate object."],
+        ["Result","what was chosen, why, what happened, what was learned, decision_quality, outcome_quality","A good call with bad luck is scored as a good call. Replaces Outcome. Recorded once a Decision is Reviewed or Closed."],
+        ["Source (plumbing)","type, external_id, link, captured_at","Not a core object. The original email, Slack message, chat, calendar Event or document a Belief was extracted from."],
+        ["Event (plumbing)","title, start","Not a core object. From Calendar. title and start are assumed field names."]
+      ].map(function (r) { return r.map(esc); })
+    );
+    var rels = simpleTable(
+      ["Relationship","From","To","Assumed?"],
+      [
+        ["has option","Decision","Option","Assumed"],
+        ["has belief","Decision","Belief","Assumed"],
+        ["cited in","Belief.evidence","Source","Specified"],
+        ["has condition","Decision","Condition","Assumed"],
+        ["PROPOSES_AMENDMENT_TO","Condition (term)","Condition (term)","Specified"],
+        ["has consequence","Decision","Consequence","Assumed"],
+        ["linked to","Consequence","Option","Specified"],
+        ["but","Consequence","Consequence","Specified"],
+        ["therefore","Consequence","Consequence","Specified"],
+        ["involves","Decision","Person","Assumed"],
+        ["has result","Decision","Result","Assumed"],
+        ["has source","Decision","Source","Assumed plumbing"],
+        ["has event","Decision","Event","Assumed plumbing"]
+      ].map(function (r) { return [esc(r[0]),esc(r[1]),esc(r[2]),esc(r[3])]; }),
+      ["start","start","start","end"]
+    );
+    var diagram = '<div class="diagram">' +
+      '<div class="node decision"><div class="name">Decision</div><div class="rel">has option, belief, condition, consequence; involves Person; has result, source, event</div></div>' +
+      '<div class="node"><div class="name">Option</div><div class="rel">Always includes Do nothing</div></div>' +
+      '<div class="node"><div class="name">Belief</div><div class="rel">cited in Source</div></div>' +
+      '<div class="node"><div class="name">Condition</div><div class="rel">PROPOSES_AMENDMENT_TO (terms)</div></div>' +
+      '<div class="node"><div class="name">Consequence</div><div class="rel">linked to Option; but / therefore</div></div>' +
+      '<div class="node person"><div class="name">Person</div><div class="rel">organisation is a field</div></div>' +
+      '<div class="node terminal"><div class="name">Result</div><div class="rel">decision_quality vs outcome_quality</div></div>' +
+      '<div class="node"><div class="name">Source</div><div class="detail">plumbing</div></div>' +
+      '<div class="node"><div class="name">Event</div><div class="detail">plumbing</div></div>' +
+    "</div>";
+    var frameworks = simpleTable(
+      ["Framework","Maps to"],
+      [
+        ["First principles","Belief, split into fact, assumption and constraint, attached to Decision.question."],
+        ["Second-order thinking","Consequence.order of second or later."],
+        ["South Park but / therefore","Consequence chains using but and therefore."],
+        ["Inversion","The Do nothing Option, walk-away Conditions, and bad Consequences."],
+        ["OODA","Lifecycle: Detected and Open (observe, orient), Decided, Acting, then Reviewed."],
+        ["Theory of constraints","Belief.is_bottleneck, the Belief that currently blocks the Decision."],
+        ["Pre-mortem","Bad first and second-order Consequences on the Option under consideration."],
+        ["Expected value","Consequence.probability and impact, compared across Options."],
+        ["One-way and two-way doors","Decision.reversible."],
+        ["Regret minimisation","The Do nothing Option, walk-away Conditions, and Result.learned."],
+        ["Bayesian updating","Belief.confidence and Belief.state as evidence arrives (untested, confirmed or wrong)."]
+      ].map(function (r) { return r.map(esc); })
+    );
+    var names = simpleTable(
+      ["Old name","Now"],
+      [
+        ["Assumption and Evidence","Belief (evidence is a quote plus a Source on the Belief)."],
+        ["Risk","Consequence (a risk is a bad Consequence)."],
+        ["Terms and Commitment","Condition (terms are versioned Conditions; a commitment is a Condition with an owner, due_date and status)."],
+        ["Outcome","Result (decision_quality is scored separately from outcome_quality)."],
+        ["Organisation","A field on Person, not a separate object."]
+      ].map(function (r) { return r.map(esc); })
+    );
+    return '<section class="section" id="schema">' +
+      '<div class="section-head"><div><h2>Ontology schema</h2><p class="caption">' + esc(viewCaption("schema")) + "</p></div>" +
+      optionSelect("view-select", "Saved filter", VIEW_OPTIONS, state.view) +
+      "</div>" +
+      '<p class="note">Seven core objects sit at the centre. Source and Event are supporting plumbing. Lifecycle: Detected, Open, Decided, Acting, Reviewed, Closed. Side states: Dismissed, Snoozed, Gone quiet.</p>' +
+      objects + rels + diagram +
+      '<div class="nested"><h3>Thinking frameworks</h3>' + frameworks + "</div>" +
+      '<div class="nested"><h3>Old names to new names</h3>' + names + "</div>" +
+    "</section>";
+  }
+  function render() {
+    var app = document.getElementById("app");
+    var selected = DECISIONS.find(function (d) { return d.id === state.selectedId; }) || DECISIONS[0];
+    var html = "";
+    html += '<header class="masthead"><div class="kicker">Untools</div><h1>Decision Ledger</h1>' +
+      "<p class=\"lede\">Example Decision ledger and ontology spec for Untools, built on seven core objects that work for any decision, personal or business.</p></header>";
+    html += '<div class="callout"><div class="lead">Example data</div><p>Fictionalised records for a product mock-up and for the brief to the developer, not a live ledger. Names, emails and figures are examples. Dates are in Dubai (UTC+4).</p></div>';
+
+    if (state.view !== "schema") {
+      var rows = filteredLedger();
+      html += '<section class="section" id="ledger"><h2>Decision ledger</h2><p class="caption">' + esc(viewCaption(state.view)) + "</p>";
+      html += '<div class="controls">' +
+        optionSelect("view-select", "Saved filter", VIEW_OPTIONS, state.view) +
+        optionSelect("kind-select", "Kind", ["All","Negotiate","Choose","Build","Renew"], state.kindFilter) +
+        optionSelect("sort-select", "Sort", ["Deadline","Last source","Title","Kind","Status"], state.sortBy) +
+        '<button type="button" id="reset-btn">Reset</button>' +
+      "</div>";
+      html += '<p class="note">Lifecycle and side states filter the rows. Kind values Choose, Build and Renew are examples. Source and Event are supporting plumbing, not core objects.</p>';
+      html += '<div class="chip-row" id="status-filters">' + renderStatusFilter() + "</div>";
+      html += '<p class="note">A Source is the original email, Slack message, chat, calendar Event or document a Belief was extracted from. Each Source has type, external_id, link and captured_at. Belief.evidence points at a Source.</p>';
+      html += '<div class="toggles">' + renderToggles() + "</div>";
+      html += renderTable(rows);
+      html += renderCards(rows);
+      html += "</section>";
+
+      html += '<section class="section" id="detail"><div class="section-head"><div><h2>Decision detail</h2><p class="caption">Example data. One section per core object, plus Source and Event as supporting plumbing. Counts of zero are listed in the inventory; empty sections are omitted.</p></div>' +
+        optionSelect("decision-select", "Decision", DECISIONS.map(function (d) { return { value: d.id, label: d.question }; }), selected.id) +
+      "</div>" + renderDetail(selected) + "</section>";
+    } else {
+      html += renderSchema();
+    }
+    html += '<p style="text-align:center;margin:8px 0 0"><button type="button" class="back-top" id="back-top">Back to top</button></p>';
+    app.innerHTML = html;
+  }
+  document.getElementById("app").addEventListener("change", function (e) {
+    var t = e.target;
+    if (t.id === "view-select") { applyView(t.value); render(); return; }
+    if (t.id === "kind-select") { state.kindFilter = t.value; render(); return; }
+    if (t.id === "sort-select") { state.sortBy = t.value; render(); return; }
+    if (t.id === "decision-select") { state.selectedId = t.value; render(); document.getElementById("detail").scrollIntoView({ behavior: "smooth", block: "start" }); return; }
+    if (t.dataset.group) { state.groups[t.dataset.group] = t.checked; render(); }
+  });
+  document.getElementById("app").addEventListener("click", function (e) {
+    var t = e.target.closest("button");
+    if (!t) return;
+    if (t.id === "reset-btn") { applyView("all"); state.kindFilter = "All"; render(); return; }
+    if (t.id === "back-top") { window.scrollTo({ top: 0, behavior: "smooth" }); return; }
+    if (t.dataset.status) { state.statusFilter = t.dataset.status; render(); return; }
+    if (t.dataset.open) {
+      state.selectedId = t.dataset.open;
+      render();
+      var detail = document.getElementById("detail");
+      if (detail) detail.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  });
+  render();
+})();
+
+  </script>
+</body>
+</html>
