@@ -7,16 +7,16 @@
   <meta name="description" content="Example Decision ledger and ontology spec for Untools. Example data, not a live ledger.">
   <style>
 :root {
-  --bg: #f3efe6;
-  --bg-warm: #e8e1d2;
-  --surface: #fffcf6;
+  --bg: #faf6ec;
+  --bg-warm: #f1ebdd;
+  --surface: #fffdf7;
   --ink: #1b1814;
   --muted: #5b564c;
   --faint: #8a8478;
   --line: #ddd4c4;
   --line-strong: #c4bbaa;
-  --accent: #1d4d78;
-  --accent-soft: #e4edf5;
+  --accent: #111111;
+  --accent-soft: #ece6d8;
   --warn: #8d4e0e;
   --warn-bg: #f6e8d0;
   --danger: #9a1f1f;
@@ -26,7 +26,7 @@
   --neutral: #5b564c;
   --neutral-bg: #e9e3d6;
   --shadow: 0 1px 2px rgba(27, 24, 20, 0.06), 0 10px 28px rgba(27, 24, 20, 0.06);
-  --radius: 14px;
+  --radius: 0;
   --sans: "Segoe UI", ui-sans-serif, system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
 }
 * { box-sizing: border-box; }
@@ -77,7 +77,7 @@ h1 {
   align-items: flex-start;
   background: var(--accent-soft);
   border: 1px solid #c9d7e6;
-  border-radius: var(--radius);
+  border-radius: 0;
   padding: 14px 16px;
   margin: 22px 0 26px;
 }
@@ -89,7 +89,7 @@ h1 {
   text-transform: uppercase;
   color: var(--accent);
   background: #fff;
-  border-radius: 999px;
+  border-radius: 0;
   padding: 5px 10px;
   border: 1px solid #c9d7e6;
 }
@@ -97,7 +97,7 @@ h1 {
 .section {
   background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: calc(var(--radius) + 4px);
+  border-radius: 0;
   box-shadow: var(--shadow);
   padding: 22px 22px 24px;
   margin: 0 0 22px;
@@ -125,7 +125,7 @@ h1 {
 .nested {
   background: #faf7f0;
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: 0;
   padding: 16px;
   margin: 14px 0 0;
 }
@@ -149,7 +149,7 @@ select, button, .btn {
   color: var(--ink);
   background: #fff;
   border: 1px solid var(--line-strong);
-  border-radius: 10px;
+  border-radius: 0;
   min-height: 42px;
   padding: 8px 12px;
   cursor: pointer;
@@ -170,7 +170,7 @@ button:focus-visible, select:focus-visible, .chip:focus-visible, .toggle:focus-w
 .chip {
   border: 1px solid var(--line-strong);
   background: transparent;
-  border-radius: 999px;
+  border-radius: 0;
   min-height: 36px;
   padding: 6px 12px;
   font-size: 13px;
@@ -193,7 +193,7 @@ button:focus-visible, select:focus-visible, .chip:focus-visible, .toggle:focus-w
   gap: 8px;
   border: 1px solid var(--line);
   background: #fff;
-  border-radius: 999px;
+  border-radius: 0;
   padding: 6px 12px 6px 8px;
   min-height: 42px;
   cursor: pointer;
@@ -203,7 +203,7 @@ button:focus-visible, select:focus-visible, .chip:focus-visible, .toggle:focus-w
   appearance: none;
   width: 36px;
   height: 22px;
-  border-radius: 999px;
+  border-radius: 0;
   background: #d7d0c3;
   position: relative;
   margin: 0;
@@ -217,7 +217,7 @@ button:focus-visible, select:focus-visible, .chip:focus-visible, .toggle:focus-w
   left: 2px;
   width: 18px;
   height: 18px;
-  border-radius: 50%;
+  border-radius: 0;
   background: #fff;
   transition: transform 0.15s ease;
 }
@@ -227,7 +227,7 @@ button:focus-visible, select:focus-visible, .chip:focus-visible, .toggle:focus-w
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: 0;
   background: #fff;
   margin: 8px 0 4px;
 }
@@ -273,7 +273,7 @@ tbody tr:last-child td { border-bottom: 0; }
 .pill {
   display: inline-flex;
   align-items: center;
-  border-radius: 999px;
+  border-radius: 0;
   padding: 2px 8px;
   font-size: 12px;
   font-weight: 650;
@@ -289,7 +289,7 @@ tbody tr:last-child td { border-bottom: 0; }
 .cards { display: none; }
 .card {
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: 0;
   padding: 14px;
   background: #fff;
   margin: 0 0 10px;
@@ -311,7 +311,7 @@ tbody tr:last-child td { border-bottom: 0; }
   grid-template-columns: minmax(140px, 200px) 1fr;
   gap: 0;
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: 0;
   overflow: hidden;
   background: #fff;
 }
@@ -335,7 +335,7 @@ tbody tr:last-child td { border-bottom: 0; }
   padding: 12px 14px;
   border-left: 3px solid var(--accent);
   background: #f4f7fa;
-  border-radius: 0 10px 10px 0;
+  border-radius: 0;
 }
 .quote p { margin: 0 0 6px; font-style: italic; }
 .quote cite { color: var(--faint); font-style: normal; font-size: 12px; }
@@ -349,7 +349,7 @@ tbody tr:last-child td { border-bottom: 0; }
 }
 .chain-node {
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: 0;
   padding: 8px 12px;
   background: #fff;
   min-width: min(100%, 240px);
@@ -374,7 +374,7 @@ tbody tr:last-child td { border-bottom: 0; }
 .node {
   border: 1px solid var(--line-strong);
   background: #fff;
-  border-radius: 12px;
+  border-radius: 0;
   padding: 12px;
   min-height: 74px;
 }
