@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Untools Decision Ledger v2 (simplified)</title>
+<meta name="description" content="Simplified Untools Decision ledger mock-up built from a real export, with a date-range picker.">
+<link rel="preconnect" href="https://api.fontshare.com">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* Untools design tokens, from tobechi11/Untools-Notes-OS-App-web src/app/globals.css (:root and @theme). */
+:root {
+  --canvas: #f7f7f2;
+  --surface: #ffffff;
+  --rail: #fafaf8;
+  --tint: #f5f3ec;
+  --ink: #24231f;
+  --ink-hover: #3b3a34;
+  --ink-2: #5d5b54;
+  --ink-3: #928f86;
+  --muted: #75726a;
+  --line: #e6e4da;
+  --line-strong: #d4d1c5;
+  --on-dark: #fcfcf8;
+  --blue: #2d4bff;
+  --blue-wash: #d9dfff;
+  --blue-tint: #f1f3ff;
+  --green: #1a9d4e;
+  --green-wash: #d8eedf;
+  --green-tint: #eef7f1;
+  --red: #e5372b;
+  --red-wash: #fbd9d5;
+  --amber-ink: #8a6a12;
+  --amber-wash: #f8e6b0;
+  --amber-tint: #fdf3d8;
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --sans: "Satoshi", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --mono: "Geist Mono", "SFMono-Regular", Consolas, monospace;
+}
+* { box-sizing: border-box; border-radius: 0; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--canvas);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 15px;
+  line-height: 1.5;
+  letter-spacing: -0.015em;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+::selection { background: var(--ink); color: var(--on-dark); }
+:focus-visible { outline: 1px solid var(--ink); outline-offset: 2px; }
+.page { width: min(1440px, calc(100% - 48px)); margin: 0 auto; padding: 32px 0 72px; }
+
+/* Header */
+.masthead { display: flex; justify-content: space-between; gap: 24px 40px; align-items: flex-start; flex-wrap: wrap; margin-bottom: 24px; }
+.mast-left { flex: 1 1 420px; min-width: 0; }
+.label-mono { font-family: var(--mono); font-size: 11px; font-weight: 500; line-height: 1.4; letter-spacing: 0.02em; text-transform: uppercase; color: var(--ink-3); }
+h1 { font-size: 28px; font-weight: 500; line-height: 1.1; letter-spacing: -0.04em; margin: 8px 0 10px; text-wrap: balance; }
+.lede { margin: 0; max-width: 52rem; color: var(--ink-2); font-size: 15px; }
+.range { flex: 0 0 auto; width: 340px; max-width: 100%; margin-left: auto; display: flex; flex-direction: column; gap: 6px; }
+.range .label-mono { display: block; }
+.range-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.range-note { margin: 2px 0 0; font-size: 12px; line-height: 1.4; color: var(--muted); }
+.range-note strong { font-weight: 500; color: var(--ink); }
+.custom { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.custom span { font-size: 13px; color: var(--ink-2); }
+
+/* Inputs: input.tsx = h-9, 1px line-strong border, white, 14px */
+select, input[type="date"] {
+  font: inherit; font-size: 14px; letter-spacing: -0.015em;
+  height: 36px; padding: 0 12px; color: var(--ink); background: var(--surface);
+  border: 1px solid var(--line-strong); border-radius: 0; cursor: pointer;
+  transition: border-color 200ms var(--ease);
+}
+select { appearance: none; -webkit-appearance: none; padding-right: 32px; min-width: 190px; max-width: 100%;
+  background-image: linear-gradient(45deg, transparent 50%, var(--ink-2) 50%), linear-gradient(135deg, var(--ink-2) 50%, transparent 50%);
+  background-position: calc(100% - 17px) 15px, calc(100% - 12px) 15px; background-size: 5px 5px, 5px 5px; background-repeat: no-repeat; }
+.range select { width: 100%; }
+select:hover, input[type="date"]:hover { border-color: var(--ink-3); }
+select:focus-visible, input[type="date"]:focus-visible { outline: none; border-color: var(--ink); }
+input[type="date"] { cursor: text; min-width: 0; flex: 1 1 140px; }
+
+/* Buttons: button.tsx. default = ink fill; outline = white with 1px inset ring */
+button { font: inherit; letter-spacing: -0.015em; cursor: pointer; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 36px; padding: 0 16px; font-size: 14px; font-weight: 500; white-space: nowrap; border: 0; background: var(--surface); color: var(--ink); box-shadow: inset 0 0 0 1px var(--line-strong); transition: background-color 200ms var(--ease), box-shadow 200ms var(--ease), color 200ms; }
+.btn:hover { box-shadow: inset 0 0 0 1px var(--ink); }
+.btn.sm { height: 32px; padding: 0 12px; font-size: 13px; }
+.btn.primary { background: var(--ink); color: var(--on-dark); box-shadow: none; }
+.btn.primary:hover { background: var(--ink-hover); }
+
+/* Chips: chip-mono */
+.chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 8px; font-family: var(--mono); font-size: 10px; font-weight: 500; line-height: 1.2; letter-spacing: 0.02em; text-transform: uppercase; white-space: nowrap; background: var(--tint); color: var(--ink-2); }
+.chip.accent { background: var(--blue-wash); color: var(--blue); }
+.chip.success { background: var(--green-wash); color: var(--green); }
+.chip.warning { background: var(--amber-wash); color: var(--amber-ink); }
+.chip.danger { background: var(--red-wash); color: var(--red); }
+.filter { font-family: var(--mono); font-size: 11px; font-weight: 500; line-height: 1.4; letter-spacing: 0.02em; text-transform: uppercase; padding: 6px 10px; border: 0; background: var(--surface); color: var(--ink-2); box-shadow: inset 0 0 0 1px var(--line-strong); transition: box-shadow 200ms var(--ease); }
+.filter:hover { box-shadow: inset 0 0 0 1px var(--ink); }
+.filter[aria-pressed="true"] { background: var(--ink); color: var(--on-dark); box-shadow: none; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 0 16px; }
+
+/* Surfaces */
+.section { background: var(--surface); border: 1px solid var(--line); padding: 24px; margin: 0 0 24px; }
+.section > h2, .section-head h2 { margin: 0 0 4px; font-size: 20px; font-weight: 500; line-height: 1.2; letter-spacing: -0.035em; }
+h3 { margin: 0 0 8px; font-size: 16px; font-weight: 500; line-height: 1.3; letter-spacing: -0.025em; }
+.caption { color: var(--muted); margin: 0 0 16px; font-size: 13px; }
+.section-head { display: flex; justify-content: space-between; gap: 16px; align-items: flex-end; flex-wrap: wrap; margin-bottom: 4px; }
+.sub { margin-top: 24px; }
+.sub:first-of-type { margin-top: 16px; }
+.note, .text { color: var(--ink); margin: 0 0 14px; font-size: 14px; }
+.note { color: var(--ink-2); }
+.empty { color: var(--muted); font-size: 14px; margin: 0 0 8px; padding: 12px 14px; background: var(--rail); border: 1px solid var(--line); }
+.controls { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; margin: 4px 0 14px; }
+.field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.callout { display: flex; gap: 14px; align-items: flex-start; background: var(--tint); box-shadow: inset 2px 0 var(--ink); padding: 12px 16px; margin: 0 0 24px; }
+.callout .lead { flex: 0 0 auto; margin-top: 1px; }
+.callout p { margin: 0; font-size: 14px; }
+.callout.inline { margin: 14px 0 0; }
+.quote { margin: 12px 0 0; padding: 12px 16px; background: var(--tint); box-shadow: inset 2px 0 var(--ink); }
+.quote p { margin: 0 0 6px; font-size: 15px; }
+.quote cite { font-family: var(--mono); font-size: 11px; font-style: normal; letter-spacing: 0.02em; text-transform: uppercase; color: var(--ink-3); }
+
+/* Tables */
+.tw { overflow-x: auto; -webkit-overflow-scrolling: touch; border: 1px solid var(--line); background: var(--surface); margin: 8px 0 4px; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; min-width: 560px; }
+.tw.wide table { min-width: 1180px; }
+.tw.compact table { min-width: 0; }
+th, td { padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; text-align: left; }
+th { font-family: var(--mono); font-size: 11px; font-weight: 500; letter-spacing: 0.02em; text-transform: uppercase; color: var(--ink-3); background: var(--rail); white-space: nowrap; }
+td.end, th.end { text-align: right; }
+td.acts { white-space: nowrap; }
+td.acts .btn + .btn { margin-left: 8px; }
+tbody tr:last-child td { border-bottom: 0; }
+tbody tr[data-selected="true"] { background: var(--blue-tint); box-shadow: inset 2px 0 var(--blue); }
+td.dec { font-weight: 500; min-width: 200px; }
+.muted { color: var(--muted); }
+.tw .hint { display: none; }
+
+/* Properties */
+.props { display: grid; grid-template-columns: minmax(140px, 220px) 1fr; border: 1px solid var(--line); background: var(--surface); margin: 8px 0 4px; }
+.props div { display: contents; }
+.props dt, .props dd { margin: 0; padding: 10px 12px; border-bottom: 1px solid var(--line); font-size: 14px; }
+.props dt { background: var(--rail); color: var(--ink-2); font-weight: 500; }
+.props > div:last-child dt, .props > div:last-child dd { border-bottom: 0; }
+
+/* Switch: switch.tsx keeps round thumbs (rounded-full is untouched in the app) */
+.toggle { display: inline-flex; align-items: center; gap: 10px; cursor: pointer; user-select: none; font-size: 14px; margin: 0 0 12px; }
+.toggle input { appearance: none; -webkit-appearance: none; width: 36px; height: 20px; border-radius: 9999px; background: var(--line-strong); position: relative; margin: 0; cursor: pointer; transition: background-color 200ms var(--ease); flex: 0 0 auto; }
+.toggle input::after { content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 9999px; background: #fff; transition: transform 200ms var(--ease); }
+.toggle input:checked { background: var(--ink); }
+.toggle input:checked::after { transform: translateX(16px); }
+.toggle input:focus-visible { outline: 1px solid var(--ink); outline-offset: 2px; }
+.btnrow { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 4px; }
+
+/* Cards (mobile ledger) */
+.cards { display: none; }
+.card { border: 1px solid var(--line); background: var(--surface); padding: 14px; margin: 0 0 10px; }
+.card[data-selected="true"] { background: var(--blue-tint); box-shadow: inset 2px 0 var(--blue); }
+.card h3 { font-size: 15px; margin: 0 0 8px; }
+.card .chiprow { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; }
+.meta { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 12px; margin: 0 0 12px; font-size: 13px; }
+.meta .full { grid-column: 1 / -1; }
+.meta dt { font-family: var(--mono); font-size: 10px; letter-spacing: 0.02em; text-transform: uppercase; color: var(--ink-3); margin: 0 0 2px; }
+.meta dd { margin: 0; }
+.back-top { display: block; margin: 8px auto 0; }
+
+@media (max-width: 900px) {
+  .range { width: 100%; margin-left: 0; }
+}
+@media (max-width: 800px) {
+  .page { width: calc(100% - 24px); padding: 20px 0 56px; }
+  .section { padding: 16px 14px 18px; }
+  h1 { font-size: 24px; }
+  .ledger-table { display: none; }
+  .cards { display: block; }
+  .props { grid-template-columns: 1fr; }
+  .props dt { border-bottom: 0; padding-bottom: 0; background: var(--surface); font-family: var(--mono); font-size: 11px; text-transform: uppercase; color: var(--ink-3); }
+  .field, .field select { width: 100%; }
+  .controls .field { flex: 1 1 100%; }
+  .callout { flex-direction: column; gap: 8px; }
+  .tw .hint { display: block; font-size: 12px; color: var(--ink-3); padding: 8px 12px; border-top: 1px solid var(--line); background: var(--rail); }
+  .btn, .filter, select, input[type="date"] { min-height: 40px; }
+  .btn.sm { min-height: 36px; }
+}
+@media print { .back-top { display: none; } body { background: #fff; } .section { break-inside: avoid; } }
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="masthead">
+    <div class="mast-left">
+      <span class="label-mono">Untools · Decision ledger · mock-up</span>
+      <h1>Untools Decision Ledger v2 (simplified)</h1>
+      <p class="lede">Simplified Decision ledger built from the 1 Dec 2026 export, with the corrections in the change brief: a briefing, patterns, one table of every decision, and a decision page.</p>
+    </div>
+    <div class="range" id="rangeBox">
+      <label class="label-mono" for="range">Date range</label>
+      <select id="range" aria-describedby="rangeNote">
+        <option value="7d">Last 7 days</option>
+        <option value="30d" selected>Last 30 days</option>
+        <option value="3m">Last 3 months</option>
+        <option value="12m">Last 12 months</option>
+        <option value="all">All time</option>
+        <option value="custom">Custom range</option>
+      </select>
+      <div class="custom" id="custom" hidden>
+        <input type="date" id="from" aria-label="Start date">
+        <span>to</span>
+        <input type="date" id="to" aria-label="End date">
+      </div>
+      <p class="range-note" id="rangeNote" aria-live="polite"></p>
+    </div>
+  </header>
+
+  <div class="callout">
+    <span class="chip accent lead">Real data, corrected</span>
+    <p>Built from the developer's 1 Dec 2026 export of 51 emails, with duplicate and admin decisions folded back into the deals they belong to. Dates are in Dubai (UTC+4).</p>
+  </div>
+
+  <main id="app"></main>
+  <button class="btn back-top" type="button" id="top">Back to top</button>
+</div>
+
+<script>
+const D = {"STAGES":["NDA / info","Enquiry","Acting","Decided","Gone quiet","Closed"],"VIEW_OPTIONS":[{"value":"all","label":"All decisions"},{"value":"you","label":"Waiting on you"},{"value":"them","label":"Waiting on them"},{"value":"quiet","label":"Gone quiet"},{"value":"closed","label":"Closed"}],"LEDGER":[{"decision":"Buy WPA Healthcare NI (OJC/HC1)","who":"Oli, Lime Licensing","stage":"NDA / info","last":"Oli sent the info pack and answers · 25 Nov 2026","next":"Reply; book the call and sign the NDA","waiting":"You","terms":"£65,000 profit on £95,000 turnover; WPA franchise, 4 years left","clock":"6 d quiet","detail":"wpa"},{"decision":"Buy Irish software provider (KBS 510049)","who":"KBS Corporate","stage":"NDA / info","last":"KBS asked for an NDA and acquisition profile · 27 Nov 2026","next":"Sign the NDA; complete the profile","waiting":"You","terms":"—","clock":"4 d quiet"},{"decision":"Buy chemical compliance consultancy (BRS 12101)","who":"Business Resale","stage":"NDA / info","last":"NDA link sent; asked for your background · 23 Nov 2026","next":"Sign the NDA; send background","waiting":"You","terms":"—","clock":"8 d quiet"},{"decision":"Buy legal training company (ref 100392)","who":"Jonathan Fagan","stage":"NDA / info","last":"Asked you to start buyer verification · 23 Nov 2026","next":"Verify on their site","waiting":"You","terms":"—","clock":"8 d quiet"},{"decision":"Buy school and church fundraising business (18828791)","who":"Quiet Light","stage":"NDA / info","last":"Business summary and P&Ls shared · 20 Nov 2026","next":"Review the P&Ls; offer or pass","waiting":"You","terms":"—","clock":"11 d quiet"},{"decision":"Buy Comfort & Wellness retail (Menlo Park, Walnut Creek)","who":"Franchise Sellers","stage":"NDA / info","last":"NDA sent to your email · 19 Nov 2026","next":"Sign the NDA; register as a buyer","waiting":"You","terms":"—","clock":"12 d quiet"},{"decision":"SMARTMATTER insurance renewal","who":"Starr Taylor (insurance broker)","stage":"Acting","last":"Asked you to complete the renewal application · 16 Nov 2026","next":"Submit the application","waiting":"You","terms":"—","clock":"15 d quiet"},{"decision":"Buy Las Vegas 40-machine Bitcoin ATM portfolio","who":"John, ATM Brokerage","stage":"NDA / info","last":"Confirmed still available · 9 Nov 2026","next":"Sign the NDA on the listing page","waiting":"You","terms":"$359,000 ask; $101,369.63 annual net profit claimed","clock":"21 d quiet"},{"decision":"Buy Project Pelican (S13649)","who":"Niall, Anderson Barrowcliff","stage":"NDA / info","last":"NDA sent; asked background and funding plan · 3 Nov 2026","next":"Sign the NDA; send background","waiting":"You","terms":"Enterprise value over £1m expected","clock":"Offers due mid-Nov (passed) · 28 d quiet"},{"decision":"Engage Ignition Law for Consentz GDPR review","who":"Alex McPherson, Ignition Law","stage":"Acting","last":"Fee agreed; you said you'd settle the invoice · 17 Aug 2026","next":"Confirm Data Privacy Framework registration","waiting":"You","terms":"£3,360 total fee","clock":"106 d quiet"},{"decision":"Buy private healthcare insurance broker (KBS DB2359628)","who":"KBS Corporate","stage":"NDA / info","last":"You signed the NDA and asked for the IM · 26 Nov 2026","next":"Wait for the IM; chase after a week","waiting":"Them","terms":"—","clock":"5 d quiet"},{"decision":"Buy HOJ931 company formations business","who":"J. Caplin, Hornblower","stage":"NDA / info","last":"You sent background and asked about the IM · 21 Nov 2026","next":"Chase on IM approval","waiting":"Them","terms":"—","clock":"10 d quiet"},{"decision":"Buy NI medical equipment supplier (KBS 159949)","who":"KBS Corporate","stage":"Enquiry","last":"You asked for the IM (four KBS refs in one email) · 27 Nov 2026","next":"Wait for the IM","waiting":"Them","terms":"—","clock":"4 d quiet"},{"decision":"Buy estate planning business (KBS 158156)","who":"KBS Corporate","stage":"Enquiry","last":"You asked for the IM (four KBS refs in one email) · 27 Nov 2026","next":"Wait for the IM","waiting":"Them","terms":"—","clock":"4 d quiet"},{"decision":"Buy KBS opportunity 153001","who":"KBS Corporate","stage":"Enquiry","last":"You asked for the IM (four KBS refs in one email) · 27 Nov 2026","next":"Wait for the IM","waiting":"Them","terms":"—","clock":"4 d quiet"},{"decision":"Buy KBS opportunity 510731","who":"KBS Corporate","stage":"Enquiry","last":"You asked for the IM (four KBS refs in one email) · 27 Nov 2026","next":"Wait for the IM","waiting":"Them","terms":"—","clock":"4 d quiet"},{"decision":"Buy air-filtration e-commerce brand (ref 1517)","who":"Pronova Partners","stage":"Enquiry","last":"You completed the NDA and asked for the CIM · 27 Nov 2026","next":"Wait for the CIM","waiting":"Them","terms":"—","clock":"4 d quiet"},{"decision":"Buy WC 4129 collagen and wellness supplements","who":"Dexter, Website Closers","stage":"NDA / info","last":"Broker said the NDA will be sent shortly · 29 Nov 2026","next":"Wait for the NDA","waiting":"Them","terms":"—","clock":"2 d quiet"},{"decision":"Chatly annual plan: cancel and refund","who":"Chatly support","stage":"Acting","last":"Flagged for a human agent · 1 Dec 2026","next":"Wait for the agent's decision","waiting":"Them","terms":"$180 plan; renewals may get a 50% refund","clock":"0 d quiet"},{"decision":"Order #26014: replacement link placements","who":"Link Laboratory","stage":"Decided","last":"You picked Medicalresearch.com and wphealthcarenews.com · 12 Sep 2026","next":"Confirm both links are published","waiting":"Them","terms":"2 links","clock":"80 d quiet"},{"decision":"Buy Hit Music Group","who":"William, Hit Music Group (Flippa)","stage":"Gone quiet","last":"You asked him to confirm $3k a month · 14 Jun 2024","next":"Chase once, or close","waiting":"Them","terms":"$50K all cash (you) vs price + company cash (him)","clock":"899 d quiet","detail":"hit"},{"decision":"Buy DERMAJOY.COM","who":"GoDaddy broker","stage":"Gone quiet","last":"Budget raised to $2,000; broker to continue · 5 Feb 2024","next":"Chase or close","waiting":"Them","terms":"$2,000 cap plus 20% commission","clock":"1,029 d quiet"},{"decision":"Buy Rickleai.com code base","who":"Arlandis, Acquire Ignite","stage":"Gone quiet","last":"He asked your timeline for the review · 30 Nov 2025","next":"Reply with a timeline, or close","waiting":"You","terms":"$10K code base","clock":"366 d quiet"},{"decision":"Buy PostHell","who":"TrustMRR contact","stage":"Gone quiet","last":"You wrote “Let’s close this” · 4 Aug 2026","next":"Chase or close","waiting":"Them","terms":"—","clock":"119 d quiet"},{"decision":"Buy powervps.com","who":"Afternic broker","stage":"Gone quiet","last":"You asked for the price by email · 20 Aug 2026","next":"Chase or close","waiting":"Them","terms":"—","clock":"102 d quiet"},{"decision":"Pivot Consentz to a BI tool for clinics","who":"Arlandis, Acquire Ignite","stage":"Gone quiet","last":"He said he'd ask around for a BI tool · 8 Dec 2023","next":"Close it","waiting":"Them","terms":"—","clock":"1,089 d quiet"},{"decision":"Buy Consentz","who":"Arlandis and Dax, Acquire Ignite","stage":"Closed","last":"Seller cut the asking price by $2K · 8 Dec 2023","next":"None","waiting":"—","terms":"$2K price reduction","clock":"Bought (you own Consentz)"},{"decision":"Buy smartsync.io","who":"Adam, GoDaddy aftermarket","stage":"Closed","last":"Paid $1,800; transfer requested · 12 Nov 2022","next":"Confirm the transfer landed","waiting":"—","terms":"$1,800","clock":"Paid","detail":"smartsync"},{"decision":"Buy TED-IELTS","who":"David Wills (Flippa)","stage":"Closed","last":"Seller willing at $9k; you asked for a call · 3 Aug 2026","next":"None. Flippa says the listing sold (29 Aug 2026)","waiting":"—","terms":"$9,000 ask","clock":"Sold elsewhere"},{"decision":"Buy healthcare supplier (11870-DJCL)","who":"Calhoun Companies","stage":"Closed","last":"Broker: “no longer available” · 20 Nov 2026","next":"None","waiting":"—","terms":"—","clock":"Closed by them"},{"decision":"Cancel SpamZilla","who":"SpamZilla support","stage":"Closed","last":"Cancellation confirmed · 19 Nov 2026","next":"None","waiting":"—","terms":"$37 a month","clock":"Done"},{"decision":"Cancel Velocity Black","who":"Jessica Jackson, Velocity Black","stage":"Closed","last":"Auto-renew off; term runs on · 18 Nov 2026","next":"None","waiting":"—","terms":"—","clock":"Access ends 10 Jan 2027"},{"decision":"Withdraw from FT NED Diploma, Cohort 72","who":"FT NED Diploma team","stage":"Closed","last":"Place cancelled; refund processed · 17 Nov 2026","next":"Watch for the refund","waiting":"—","terms":"—","clock":"Refund in 10 working days"}],"DETAILS":{"hit":{"title":"Buy Hit Music Group (Flippa 11714004)","status":"Gone quiet","story":"On 14 Jun 2024 you looked at Hit Music Group, an EDM label on Flippa. William said it earns about $3k a month from in-house marketing across about 300 songs, has a Warner distribution deal (15% of revenue, about $40k recoupable) and over $30k cash in the company, and is selling for lack of time. You offered $50K all cash for a quick close by 15 July. He replied that any offer is a price plus the company cash. Your last message asked him to confirm the $3k is monthly passive royalties. No reply since.","actions":["Draft a chaser","Close it","Snooze 30 days"],"offers":[{"date":"14 Jun 2024","who":"You","price":"$50K all cash","position":"Quick sale if closed by 15 July","walkAway":"Not stated"},{"date":"14 Jun 2024","who":"William","price":"Price + company cash","position":"Over $30k cash belongs to the company","walkAway":"Not stated"}],"scenarios":[{"option":"$50K total, company cash included","effect":"Net cost under $20K for about $36K a year of claimed income, roughly 7 months to pay back","watch":"Only if the $30k cash is real and stays in the company"},{"option":"$50K plus the company cash (his structure)","effect":"$80K or more out at completion; the net is still $50K, roughly 17 months to pay back","watch":"Royalties may go to recouping the $40k Warner advance first"},{"option":"Walk away","effect":"No cash at risk","watch":"Idle for 2.5 years, so the listing has probably moved on anyway"}],"steps":[{"date":"14 Jun 2024","who":"William","step":"Pitch: distribution deal and playlists","quote":"We have a playlist network with around 140k followers."},{"date":"14 Jun 2024","who":"You","step":"Asked about income and the distribution terms","quote":"What is the current passive income from the business per month?"},{"date":"14 Jun 2024","who":"William","step":"Gave income, fee and the recoupable figure","quote":"They take 15% of the revenue, and we currently have a recoupable amount of around 40k usd"},{"date":"14 Jun 2024","who":"You","step":"Offered $50K all cash","quote":"Can do $50K all cash."},{"date":"14 Jun 2024","who":"William","step":"Set the structure: price plus company cash","quote":"any offer would be x + the money we currently have on the bank, as they belong to the company"},{"date":"14 Jun 2024","who":"You","step":"Asked him to confirm the income (last message)","quote":"the $3K is per month in passive royalty revenue right?"}],"advanced":[{"label":"Graph id","value":"decision_76e9dbf988577d8307a69d5c"},{"label":"Linked nodes","value":"15 Beliefs · 3 Options · 2 Conditions · 1 Result · 1 Consequence · 9 Sources"},{"label":"Source files","value":"4 exports merged (cross-thread match)"},{"label":"v1 status","value":"Open, waiting_on_me = true (wrong: the last message was yours)"}]},"wpa":{"title":"Buy the Northern Ireland health insurance franchise (OJC/HC1, WPA)","status":"NDA / info","story":"On 25 Nov 2026 you asked Lime Licensing about a Northern Ireland healthcare and private medical insurance business (ref OJC/HC1, listing 3988223). Oli answered the same day with an info pack and replies to your questions. It's a WPA franchise, not a share or client-book sale, with £65,000 net profit on £95,000 turnover. The detailed figures come after a call and an NDA. He's waiting for your thoughts.","actions":["Reply to Oli","Pass"],"offers":[],"scenarios":[],"steps":[{"date":"25 Nov 2026","who":"You","step":"Enquired with structure, insurer and retention questions","quote":"Is this a share sale of an authorised company or a sale of the client book, and what are the vendor's FCA permissions"},{"date":"25 Nov 2026","who":"Richard","step":"Handed over to Oli","quote":"My colleague Oli (cc’d above) is handling this one"},{"date":"25 Nov 2026","who":"Oli","step":"Sent the info pack","quote":"Net profit of £65,000 on turnover of £95,000, roughly a 68% margin."},{"date":"25 Nov 2026","who":"Oli","step":"Answered structure and insurer","quote":"The agreement is with WPA private medical insurance. It's a 5 year franchise agreement, the current agreement has 4 years left on it."},{"date":"25 Nov 2026","who":"Oli","step":"Figures after a call and an NDA; asked for your thoughts","quote":"The figure breakdown etc will be provided after initial discussion and the signing of a non disclosure agreement"}],"advanced":[{"label":"Graph id","value":"decision_457cbd3c6371a5ee99ba1ae3"},{"label":"Merge reason","value":"Same broker, same day, and the reply answers the OJC/HC1 questions in order"},{"label":"Benchmark note","value":"Scored as a false positive (labels D013 and D032); the label looks wrong"},{"label":"v1 status","value":"Open, waiting_on_me = false (wrong: Oli asked for your thoughts)"}]},"smartsync":{"title":"Buy smartsync.io","status":"Closed","story":"In November 2022 GoDaddy's aftermarket broker, Adam, approached you about smartsync.io and suggested $2,400. You set a ceiling of $2,000 and offered $1,800. The owner accepted on 9 Nov, and on 12 Nov you told Adam it was paid and asked him to start the transfer. In v1 this is still Open and has 'gone quiet' for 1,480 days.","actions":["Mark closed: bought"],"offers":[{"date":"7 Nov 2022","who":"Adam (broker)","price":"$2,400 guide","position":"Would probably secure the domain","walkAway":"—"},{"date":"8 Nov 2022","who":"You","price":"$1,800 offer","position":"Budget $1,500–2,000","walkAway":"$2,000 (“that’s the max I can do”)"},{"date":"9 Nov 2022","who":"Owner","price":"$1,800 accepted","position":"Agreed","walkAway":"—"}],"scenarios":[],"steps":[{"date":"7 Nov 2022","who":"Adam","step":"Broker approach with a price guide","quote":"An offer of $2,400 (USD) would probably secure the domain for you."},{"date":"8 Nov 2022","who":"You","step":"Set the budget and offered $1,800","quote":"Can you see if they will accept $1800?"},{"date":"8 Nov 2022","who":"You","step":"Position, then corrected a minute later","quote":"They should be dogmatic about an extra $200 … Should not be*"},{"date":"9 Nov 2022","who":"Adam","step":"Owner accepted $1,800","quote":"they have agreed to meet you at $1,800 USD for the ownership of smartsync.io."},{"date":"12 Nov 2022","who":"You","step":"Paid; asked for the transfer","quote":"This is done can you start domain transfer process."}],"advanced":[{"label":"Graph id","value":"decision_613e059ff335a207556cc2b5"},{"label":"Linked nodes","value":"9 Conditions · 6 Beliefs · 2 Options · 1 Consequence · 2 People (unnamed) · 9 Sources"},{"label":"Fact audit","value":"my_position stored as “should be dogmatic”; marked contradicted"},{"label":"v1 status","value":"Open, waiting_on_me = null, idle 1,480 days"}],"before":[{"label":"question","value":"Pursue acquisition of smartsync.io?"},{"label":"status","value":"Open"},{"label":"waiting_on_me","value":"Unknown"},{"label":"owner","value":"Unknown"},{"label":"deadline","value":"Unknown"},{"label":"reversible","value":"Unknown"},{"label":"people","value":"2, no names"},{"label":"options","value":"Do nothing (generated) + 1"}]}},"WAITING_ROWS":[["Buy WPA Healthcare NI (OJC/HC1)","Oli answered your questions. Figures come after a call and an NDA.","25 Nov",["Reply","Pass"]],["Buy Irish software provider (KBS 510049)","KBS needs your NDA and an acquisition profile.","27 Nov",["Sign NDA","Pass"]],["Buy chemical compliance consultancy","NDA link sent; they want your background.","23 Nov",["Sign NDA","Pass"]],["Buy legal training company (100392)","Start buyer verification on their site.","23 Nov",["Verify","Pass"]],["Buy fundraising business (Quiet Light)","Business summary and P&Ls are ready to review.","20 Nov",["Review","Pass"]],["Buy Comfort & Wellness retail","NDA sent to your email.","19 Nov",["Sign NDA","Pass"]],["SMARTMATTER insurance renewal","Broker asked you to complete and submit the application.","16 Nov",["Open form","Snooze"]],["Buy Las Vegas Bitcoin ATM portfolio","Still available at $359,000. Sign the NDA on the listing page.","9 Nov",["Sign NDA","Pass"]],["Buy Project Pelican (S13649)","NDA and background requested. First-round offers were due mid-Nov.","3 Nov",["Sign NDA","Close"]],["Ignition Law GDPR review","Confirm Data Privacy Framework registration.","17 Aug",["Confirm","Snooze"]]],"QUIET_ROWS":[["Buy Hit Music Group","Your $50K all-cash offer. Seller wants price + company cash.","14 Jun 2024 · them",["Chase","Close"]],["Buy DERMAJOY.COM","Broker reaching out at up to $2,000.","5 Feb 2024 · them",["Chase","Close"]],["Buy Rickleai.com code base","$10K code base. Reviewer asked your timeline.","30 Nov 2025 · you",["Reply","Close"]],["Buy PostHell","You wrote “Let’s close this”.","4 Aug 2026 · them",["Chase","Close"]],["Buy powervps.com","You asked for the price.","20 Aug 2026 · them",["Chase","Close"]],["Pivot Consentz to a BI tool","Arlandis said he'd ask around for a BI tool.","8 Dec 2023 · them",["Chase","Close"]]],"DECIDED_ROWS":[["Chatly Professional","Cancelled. Refund is with a human agent (renewals may get 50%).","1 Dec","Refund pending","warning"],["Cancel SpamZilla ($37 a month)","Cancelled, confirmed in writing.","19 Nov","Done","success"],["Cancel Velocity Black","Auto-renew off. Access ends 10 Jan 2027.","18 Nov","Done","success"],["FT NED Diploma, Cohort 72","Withdrew. Refund being processed.","17 Nov","Done","success"],["Buy healthcare supplier (11870-DJCL)","Closed by the broker: “no longer available”.","20 Nov","Closed by them","neutral"]]}
+;
+const REFS = {
+  waiting: ["Buy WPA Healthcare NI (OJC/HC1)","Buy Irish software provider (KBS 510049)","Buy chemical compliance consultancy (BRS 12101)","Buy legal training company (ref 100392)","Buy school and church fundraising business (18828791)","Buy Comfort & Wellness retail (Menlo Park, Walnut Creek)","SMARTMATTER insurance renewal","Buy Las Vegas 40-machine Bitcoin ATM portfolio","Buy Project Pelican (S13649)","Engage Ignition Law for Consentz GDPR review"],
+  quiet: ["Buy Hit Music Group","Buy DERMAJOY.COM","Buy Rickleai.com code base","Buy PostHell","Buy powervps.com","Pivot Consentz to a BI tool for clinics"],
+  decided: ["Chatly annual plan: cancel and refund","Cancel SpamZilla","Cancel Velocity Black","Withdraw from FT NED Diploma, Cohort 72","Buy healthcare supplier (11870-DJCL)"]
+};
+const CIRCLED = [
+  ["Buy DERMAJOY.COM", "Buy DERMAJOY.COM", "$2,000 cap", "5 Feb 2024", "1,029 days"],
+  ["Buy Hit Music Group", "Buy Hit Music Group", "$50K all cash", "14 Jun 2024", "899 days"],
+  ["Buy Rickleai.com code base", "Buy Rickleai.com code base", "$10K code base", "30 Nov 2025", "366 days"]
+];
+const BROKERS = [
+  ["Flippa sellers", "under 1 hour", "4", "Flippa"],
+  ["Business Resale", "10 hours", "1", "Business Resale"],
+  ["Quiet Light", "12 hours", "1", "Quiet Light"],
+  ["Calhoun Companies", "30 hours", "1", "Calhoun Companies"],
+  ["Jonathan Fagan", "53 hours", "1", "Jonathan Fagan"],
+  ["Website Closers", "62 hours", "1", "Website Closers"],
+  ["ATM Brokerage", "63 hours", "1", "ATM Brokerage"],
+  ["KBS Corporate", "249–293 hours", "2", "KBS Corporate"]
+];
+const PRICE_DISCUSSED = ["Buy Hit Music Group", "Buy DERMAJOY.COM", "Buy Rickleai.com code base"];
+const ENQUIRY_ONLY_QUIET = ["Buy PostHell", "Buy powervps.com"];
+const MON = { Jan: 0, Feb: 1, Mar: 2, Apr: 3, May: 4, Jun: 5, Jul: 6, Aug: 7, Sep: 8, Oct: 9, Nov: 10, Dec: 11 };
+const MONTH_NAMES = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const DAY = 86400000;
+
+function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+function parseDate(s) { const m = String(s).match(/(\d{1,2}) ([A-Z][a-z]{2}) (\d{4})/); return m ? Date.UTC(+m[3], MON[m[2]], +m[1]) : null; }
+function fmt(ms) { const d = new Date(ms); return d.getUTCDate() + " " + MONTH_NAMES[d.getUTCMonth()] + " " + d.getUTCFullYear(); }
+function iso(ms) { return new Date(ms).toISOString().slice(0, 10); }
+function isoToMs(s) { const m = String(s).match(/^(\d{4})-(\d{2})-(\d{2})$/); return m ? Date.UTC(+m[1], +m[2] - 1, +m[3]) : null; }
+
+// Activity dates per decision: every step date where the steps are known, else the last-step date in the ledger row.
+D.LEDGER.forEach(function (r) {
+  const det = r.detail ? D.DETAILS[r.detail] : null;
+  let acts = det && det.steps.length ? det.steps.map(function (s) { return parseDate(s.date); }) : [];
+  if (!acts.length) acts = [parseDate(r.last)];
+  r.acts = acts.filter(function (t) { return t !== null; });
+  r.lastMs = Math.max.apply(null, r.acts);
+});
+const BY_NAME = {}; D.LEDGER.forEach(function (r) { BY_NAME[r.decision] = r; });
+const ANCHOR = Math.max.apply(null, D.LEDGER.map(function (r) { return r.lastMs; }));
+
+const state = { range: "30d", from: iso(ANCHOR - 30 * DAY), to: iso(ANCHOR), view: "all", status: "All", selected: "Buy Hit Music Group", advanced: false, quote: -1, note: "" };
+
+function monthsBack(ms, n) { const d = new Date(ms); d.setUTCMonth(d.getUTCMonth() - n); return d.getTime(); }
+function getRange() {
+  const r = state.range;
+  if (r === "7d") return [ANCHOR - 7 * DAY, ANCHOR];
+  if (r === "30d") return [ANCHOR - 30 * DAY, ANCHOR];
+  if (r === "3m") return [monthsBack(ANCHOR, 3), ANCHOR];
+  if (r === "12m") return [monthsBack(ANCHOR, 12), ANCHOR];
+  if (r === "all") return [-Infinity, Infinity];
+  let a = isoToMs(state.from), b = isoToMs(state.to);
+  if (a !== null && b !== null && a > b) { const t = a; a = b; b = t; }
+  return [a === null ? -Infinity : a, b === null ? Infinity : b];
+}
+function inRange(row, rg) { return row.acts.some(function (t) { return t >= rg[0] && t <= rg[1]; }); }
+function rangeLabel(rg) {
+  if (rg[0] === -Infinity && rg[1] === Infinity) return "all dates";
+  if (rg[0] === -Infinity) return "up to " + fmt(rg[1]);
+  if (rg[1] === Infinity) return "from " + fmt(rg[0]);
+  return fmt(rg[0]) + " to " + fmt(rg[1]);
+}
+function shortRange() {
+  return { "7d": "in the last 7 days", "30d": "in the last 30 days", "3m": "in the last 3 months", "12m": "in the last 12 months", "all": "in total", "custom": "in the custom range" }[state.range];
+}
+
+function isLive(r) { return r.stage !== "Closed" && r.stage !== "Gone quiet"; }
+function tone(stage) { return stage === "Closed" ? "success" : stage === "Gone quiet" ? "warning" : "accent"; }
+function chip(t, text) { return '<span class="chip ' + t + '">' + esc(text) + "</span>"; }
+function genericDetail(r) { return { title: r.decision, status: r.stage, story: r.last + ". Next: " + r.next + ".", actions: [], offers: [], scenarios: [], steps: [], advanced: [] }; }
+function btn(label, attrs, cls) { return '<button type="button" class="btn ' + (cls || "") + '" ' + attrs + ">" + esc(label) + "</button>"; }
+function actBtns(labels, item) { return labels.map(function (l) { return btn(l, 'data-act="' + esc(l) + '" data-item="' + esc(item) + '"', "sm"); }).join(""); }
+function table(cols, aligns, rows, opts) {
+  opts = opts || {};
+  let h = '<div class="tw ' + (opts.cls || "") + '"><table><thead><tr>' + cols.map(function (c, i) { return '<th class="' + (aligns[i] === "end" ? "end" : "") + '">' + esc(c) + "</th>"; }).join("") + "</tr></thead><tbody>";
+  h += rows.map(function (r, ri) { return '<tr' + (opts.sel === ri ? ' data-selected="true"' : "") + ">" + r.map(function (c, i) { return '<td class="' + (aligns[i] === "end" ? "end " : "") + (opts.dec && i === 0 ? "dec" : "") + (c && c.acts ? " acts" : "") + '">' + (c && c.html !== undefined ? c.html : esc(c)) + "</td>"; }).join("") + "</tr>"; }).join("");
+  return h + '</tbody></table><div class="hint">Swipe sideways to see more columns</div></div>';
+}
+function H(html) { return { html: html }; }
+function HA(html) { return { html: html, acts: true }; }
+function empty(msg) { return '<p class="empty">' + esc(msg) + "</p>"; }
+
+function inRangeRows() { const rg = getRange(); return D.LEDGER.filter(function (r) { return inRange(r, rg); }); }
+function listFor(refs, rg) { return refs.map(function (n, i) { return { i: i, r: BY_NAME[n] }; }).filter(function (x) { return inRange(x.r, rg); }); }
+
+function renderBriefing() {
+  const rg = getRange(), rows = inRangeRows();
+  const you = rows.filter(function (r) { return r.waiting === "You" && isLive(r); });
+  const them = rows.filter(function (r) { return r.waiting === "Them" && isLive(r); });
+  const quiet = rows.filter(function (r) { return r.stage === "Gone quiet"; });
+  const decided = listFor(REFS.decided, rg);
+  const ndaCount = you.filter(function (r) { return r.next.indexOf("Sign the NDA") === 0; }).length;
+  let line = you.length + " waiting on you · " + quiet.length + " gone quiet · " + decided.length + " wrapped up " + shortRange() + ".";
+  if (you.length > 0 && ndaCount > 0) line += (ndaCount === you.length ? " All " + you.length + " waiting on you are" : " " + ndaCount + " of the " + you.length + " waiting on you " + (ndaCount === 1 ? "is" : "are")) + " just an NDA to sign.";
+  const wl = listFor(REFS.waiting, rg), ql = listFor(REFS.quiet, rg);
+  let h = '<section class="section" id="briefing"><div class="section-head"><h2>Home briefing</h2></div><p class="caption">As of 1 Dec 2026, the date of the export snapshot. Showing decisions with activity in ' + esc(rangeLabel(rg)) + ".</p>";
+  h += '<p class="text">' + esc(line) + "</p>";
+  h += '<div class="sub"><h3>Waiting on you</h3>' + (wl.length ? table(["Decision", "What's needed", "Since", ""], ["start", "start", "end", "end"], wl.map(function (x) { const w = D.WAITING_ROWS[x.i]; return [w[0], w[1], w[2], HA(actBtns(w[3], w[0]))]; }), { dec: true }) : empty("Nothing is waiting on you in this date range.")) + "</div>";
+  h += '<div class="sub"><h3>Gone quiet: chase or kill</h3>' + (ql.length ? table(["Decision", "Where it stopped", "Last move, ball with", ""], ["start", "start", "end", "end"], ql.map(function (x) { const q = D.QUIET_ROWS[x.i]; return [q[0], q[1], q[2], HA(actBtns(q[3], q[0]))]; }), { dec: true }) : empty("No decisions have gone quiet in this date range, because a quiet deal has no recent email. Widen the range to see them.")) + "</div>";
+  h += '<div class="sub"><h3>Recently decided</h3>' + (decided.length ? table(["Decision", "Outcome", "Date", "Status"], ["start", "start", "end", "end"], decided.map(function (x) { const d = D.DECIDED_ROWS[x.i]; return [d[0], d[1], d[2], H(chip(d[4], d[3]))]; }), { dec: true }) : empty("Nothing was decided in this date range.")) + "</div>";
+  if (state.note) h += '<div class="callout inline"><span class="chip accent lead">Note</span><p>' + esc(state.note) + "</p></div>";
+  return h + "</section>";
+}
+
+function reached(r) {
+  if (PRICE_DISCUSSED.indexOf(r.decision) >= 0) return "Price discussed, still open";
+  if (r.stage === "Closed") return "Closed";
+  if (r.stage === "NDA / info") return "NDA or information stage";
+  return "Enquiry only";
+}
+function renderPatterns() {
+  const rg = getRange(), rows = inRangeRows();
+  const buys = rows.filter(function (r) { return r.decision.indexOf("Buy ") === 0; });
+  const cnt = {}; buys.forEach(function (r) { const k = reached(r); cnt[k] = (cnt[k] || 0) + 1; });
+  const closedAll = cnt["Closed"] === 4;
+  const novStart = buys.filter(function (r) { const d = new Date(r.lastMs); return d.getUTCFullYear() === 2026 && d.getUTCMonth() === 10; }).length;
+  const circ = CIRCLED.filter(function (c) { return inRange(BY_NAME[c[0]], rg); });
+  const brokers = BROKERS.filter(function (b) { return rows.some(function (r) { return r.who.indexOf(b[3]) >= 0; }); });
+  const you = rows.filter(function (r) { return r.waiting === "You" && isLive(r); }).length;
+  const them = rows.filter(function (r) { return r.waiting === "Them" && isLive(r); }).length;
+  let h = '<section class="section" id="patterns"><div class="section-head"><h2>Patterns</h2></div><p class="caption">Computed from the export with the brief\'s corrections, for activity in ' + esc(rangeLabel(rg)) + ". A hint at how you work, not a verdict.</p>";
+  h += '<div class="sub"><h3>' + buys.length + " acquisition thread" + (buys.length === 1 ? "" : "s") + ", by how far they got</h3>";
+  if (buys.length) {
+    h += table(["Stage reached", "Threads"], ["start", "end"], [["NDA or information stage", String(cnt["NDA or information stage"] || 0)], ["Enquiry only", String(cnt["Enquiry only"] || 0)], [closedAll ? "Closed (2 bought, 2 gone elsewhere)" : "Closed", String(cnt["Closed"] || 0)], ["Price discussed, still open", String(cnt["Price discussed, still open"] || 0)]], { cls: "compact" });
+    if (novStart > 0) h += '<p class="text" style="margin-top:12px">' + novStart + " of the " + buys.length + " started in November 2026. None of those has reached an offer yet.</p>";
+  } else h += empty("No acquisition threads have activity in this date range.");
+  h += "</div>";
+  h += '<div class="sub"><h3>Circled without deciding</h3>';
+  h += circ.length ? table(["Deal", "Price on the table", "Last move", "Idle on 1 Dec 2026"], ["start", "end", "end", "end"], circ.map(function (c) { return [c[1], c[2], c[3], c[4]]; }), { dec: true }) : empty("No deal in this date range is stuck at a price with no decision.");
+  h += '<p class="text" style="margin-top:12px">Leaving out the gone-quiet and closed rows, the ball is with you on ' + you + " and with them on " + them + ".</p></div>";
+  h += '<div class="sub"><h3>Broker reply time</h3>';
+  h += brokers.length ? table(["Broker", "Your email to their first reply", "Replies"], ["start", "end", "end"], brokers.map(function (b) { return [b[0], b[1], b[2]]; }), { cls: "compact" }) + '<p class="caption" style="margin-top:8px">Reply times come from the whole export. A broker is listed when one of its deals has activity in the range.</p>' : empty("No broker deals have activity in this date range.");
+  return h + "</div></section>";
+}
+
+function viewCaption(n) {
+  return { all: n + " of the 33 rows have activity in this date range. The full ledger is 33 rows, down from the export's 38, after merging steps back into their deal. Beliefs, conditions, consequences and sources sit on the decision page and in Advanced. Dates are in Dubai (UTC+4).",
+    you: "Saved filter: Waiting on is You, excluding gone quiet and closed rows.", them: "Saved filter: Waiting on is Them, excluding gone quiet and closed rows.",
+    quiet: "Saved filter: Stage is the side state Gone quiet.", closed: "Saved filter: Stage is Closed." }[state.view];
+}
+function filteredLedger(rows) {
+  let out = rows.slice();
+  if (state.view === "you") out = out.filter(function (r) { return r.waiting === "You" && isLive(r); });
+  if (state.view === "them") out = out.filter(function (r) { return r.waiting === "Them" && isLive(r); });
+  if (state.view === "quiet") out = out.filter(function (r) { return r.stage === "Gone quiet"; });
+  if (state.view === "closed") out = out.filter(function (r) { return r.stage === "Closed"; });
+  if (state.view !== "quiet" && state.view !== "closed" && state.status !== "All") out = out.filter(function (r) { return r.stage === state.status; });
+  return out;
+}
+function waitingCell(r) { return r.waiting === "You" ? chip("warning", "You") : esc(r.waiting); }
+function renderLedger() {
+  const rows = inRangeRows(), shown = filteredLedger(rows);
+  const opts = D.VIEW_OPTIONS.map(function (o) { return '<option value="' + o.value + '"' + (o.value === state.view ? " selected" : "") + ">" + esc(o.label) + "</option>"; }).join("");
+  let h = '<section class="section" id="ledger"><div class="section-head"><h2>Decision ledger</h2></div><p class="caption">' + esc(viewCaption(rows.length)) + "</p>";
+  h += '<div class="controls"><label class="field"><span class="label-mono">Saved filter</span><select id="view">' + opts + '</select></label>' + btn("Reset", 'id="reset"') + "</div>";
+  h += '<p class="note">Stage filters the rows. Waiting on says whose move it is. Gone quiet is a side state, counted from the last email in the deal.</p>';
+  h += '<div class="chips">' + ["All"].concat(D.STAGES).map(function (s) { const n = s === "All" ? rows.length : rows.filter(function (r) { return r.stage === s; }).length; return '<button type="button" class="filter" data-status="' + esc(s) + '" aria-pressed="' + (state.status === s) + '">' + esc(s) + " " + n + "</button>"; }).join("") + "</div>";
+  if (!shown.length) return h + empty(rows.length ? "No decisions match this filter in the date range." : "No decisions have activity in this date range. Widen the range to see more.") + "</section>";
+  const cols = ["Decision", "Counterparty", "Stage", "Last step", "Next action", "Waiting on", "Key terms", "Deadline or days quiet", ""];
+  const al = ["start", "start", "end", "start", "start", "end", "start", "end", "end"];
+  const selIdx = shown.findIndex(function (r) { return r.decision === state.selected; });
+  h += '<div class="ledger-table">' + table(cols, al, shown.map(function (r) { return [r.decision, r.who, H(chip(tone(r.stage), r.stage)), r.last, r.next, H(waitingCell(r)), r.terms, r.clock, H(btn("Open", 'data-open="' + esc(r.decision) + '"', "sm primary"))]; }), { cls: "wide", sel: selIdx, dec: true }) + "</div>";
+  h += '<div class="cards">' + shown.map(function (r) {
+    return '<article class="card"' + (r.decision === state.selected ? ' data-selected="true"' : "") + "><h3>" + esc(r.decision) + '</h3><div class="chiprow">' + chip(tone(r.stage), r.stage) + (r.waiting === "You" ? chip("warning", "Waiting on you") : r.waiting === "Them" ? chip("neutral", "Waiting on them") : "") + "</div>"
+      + '<dl class="meta"><div class="full"><dt>Counterparty</dt><dd>' + esc(r.who) + '</dd></div><div class="full"><dt>Last step</dt><dd>' + esc(r.last) + '</dd></div><div class="full"><dt>Next action</dt><dd>' + esc(r.next) + "</dd></div><div><dt>Key terms</dt><dd>" + esc(r.terms) + "</dd></div><div><dt>Deadline or days quiet</dt><dd>" + esc(r.clock) + "</dd></div></dl>"
+      + btn("Open", 'data-open="' + esc(r.decision) + '"', "sm primary") + "</article>";
+  }).join("") + "</div>";
+  return h + "</section>";
+}
+
+function renderDetail() {
+  const rows = inRangeRows();
+  let h = '<section class="section" id="detail"><div class="section-head"><h2>Decision detail</h2>';
+  if (!rows.length) return h + "</div>" + empty("No decisions have activity in this date range. Widen the range to open one.") + "</section>";
+  if (!rows.some(function (r) { return r.decision === state.selected; })) {
+    const pick = rows.find(function (r) { return r.detail; }) || rows[0];
+    state.selected = pick.decision; state.quote = -1;
+  }
+  const sel = BY_NAME[state.selected], det = sel.detail ? D.DETAILS[sel.detail] : genericDetail(sel);
+  h += '<label class="field"><span class="label-mono">Decision</span><select id="decision">' + rows.map(function (r) { return '<option value="' + esc(r.decision) + '"' + (r.decision === sel.decision ? " selected" : "") + ">" + esc(r.decision) + "</option>"; }).join("") + "</select></label></div>";
+  h += '<p class="caption">One section per topic. Beliefs, conditions, confidence and the graph sit under Advanced.' + (rows.length < D.LEDGER.length ? " Only decisions with activity in the date range are listed; widen it to open older ones, such as Hit Music Group or smartsync.io." : "") + "</p>";
+  h += table(["Object", "Count"], ["start", "end"], [["Core fields", "8"], ["Steps", String(det.steps.length)], ["Offers", String(det.offers.length)], ["Scenarios", String(det.scenarios.length)], ["Next actions", String(det.actions.length)]], { cls: "compact" });
+  h += '<div class="sub"><h3>Decision</h3><dl class="props">' + prop("title", esc(det.title)) + prop("status", chip(tone(sel.stage), sel.stage)) + prop("waiting on", waitingCell(sel)) + "</dl><p class=\"text\" style=\"margin-top:12px\">" + esc(det.story) + "</p></div>";
+  if (det.actions.length) {
+    h += '<div class="sub"><h3>Next action</h3><p class="caption">Mock-up buttons. Nothing is sent without your OK.</p><div class="btnrow">' + det.actions.map(function (a) { return btn(a, 'data-act="' + esc(a) + '" data-item="' + esc(sel.decision) + '"', "sm"); }).join("") + "</div>";
+    if (state.note) h += '<div class="callout inline"><span class="chip accent lead">Note</span><p>' + esc(state.note) + "</p></div>";
+    h += "</div>";
+  }
+  const core = [["Decision", det.title], ["Counterparty", sel.who], ["Steps so far", det.steps.length ? det.steps.length + " steps, last: " + sel.last : sel.last], ["Status", sel.stage], ["Next action", sel.next], ["Owner", "Tobe"], ["Key terms", sel.terms], ["Deadline or days quiet", sel.clock]];
+  h += '<div class="sub"><h3>The 8 core fields</h3><dl class="props">' + core.map(function (c) { return prop(c[0], esc(c[1])); }).join("") + "</dl></div>";
+  if (det.offers.length) h += '<div class="sub"><h3>Offers</h3><p class="caption">Versioned terms: who put what price on the table, and the walk-away if stated.</p>' + table(["Date", "Who", "Price", "Position", "Walk-away"], ["start", "start", "end", "start", "start"], det.offers.map(function (o) { return [o.date, o.who, o.price, o.position, o.walkAway]; })) + "</div>";
+  if (det.scenarios.length) h += '<div class="sub"><h3>AI scenarios</h3><p class="caption">Illustrative, generated from the figures above. Assumes $3k a month holds and is net.</p>' + table(["Option", "Likely effect", "Watch"], ["start", "start", "start"], det.scenarios.map(function (s) { return [s.option, s.effect, s.watch]; })) + "</div>";
+  if (det.steps.length) {
+    h += '<div class="sub"><h3>Steps so far</h3><p class="caption">Select Quote to see the exact source sentence.</p>' + table(["Date", "Who", "Step", ""], ["start", "start", "start", "end"], det.steps.map(function (s, i) { return [s.date, s.who, s.step, HA(btn(state.quote === i ? "Hide" : "Quote", 'data-quote="' + i + '"', "sm"))]; }));
+    if (state.quote >= 0 && state.quote < det.steps.length) { const q = det.steps[state.quote]; h += '<blockquote class="quote"><p>' + esc(q.quote) + "</p><cite>" + esc(q.who + ", " + q.date + ", email") + "</cite></blockquote>"; }
+    h += "</div>";
+  }
+  if (det.before) h += '<div class="sub"><h3>Before</h3><p class="caption">The same decision as the first build stored it.</p><dl class="props">' + det.before.map(function (b) { return prop(b.label, esc(b.value)); }).join("") + "</dl></div>";
+  if (det.advanced.length) {
+    h += '<div class="sub"><h3>Advanced</h3><p class="caption">Graph, ontology and confidence. Hidden by default.</p><label class="toggle"><input type="checkbox" id="adv"' + (state.advanced ? " checked" : "") + "><span>Show advanced</span></label>";
+    if (state.advanced) h += '<dl class="props">' + det.advanced.map(function (a) { return prop(a.label, esc(a.value)); }).join("") + "</dl>";
+    h += "</div>";
+  }
+  return h + "</section>";
+}
+function prop(k, vHtml) { return "<div><dt>" + esc(k) + "</dt><dd>" + vHtml + "</dd></div>"; }
+
+function renderNote() {
+  const rg = getRange(), n = inRangeRows().length;
+  const sel = document.getElementById("range"), custom = document.getElementById("custom");
+  sel.value = state.range; custom.hidden = state.range !== "custom";
+  document.getElementById("from").value = state.from; document.getElementById("to").value = state.to;
+  document.getElementById("rangeNote").innerHTML = "<strong>" + n + " of " + D.LEDGER.length + " decisions</strong> have activity in " + esc(rangeLabel(rg)) + ". Relative to the latest email in the data, " + fmt(ANCHOR) + " (Dubai time), not today. A decision shows if any of its steps falls in the range.";
+}
+const app = document.getElementById("app");
+function renderAll() { renderNote(); app.innerHTML = renderBriefing() + renderPatterns() + renderLedger() + renderDetail(); }
+function swap(id, html) { const el = document.getElementById(id); if (!el) return renderAll(); const t = document.createElement("div"); t.innerHTML = html; el.replaceWith(t.firstChild); }
+function renderNotes() { swap("briefing", renderBriefing()); swap("detail", renderDetail()); }
+
+document.getElementById("range").addEventListener("change", function (e) { state.range = e.target.value; state.status = "All"; state.view = "all"; renderAll(); });
+["from", "to"].forEach(function (id) { document.getElementById(id).addEventListener("change", function (e) { state[id] = e.target.value; renderAll(); }); });
+document.getElementById("top").addEventListener("click", function () { window.scrollTo({ top: 0, behavior: "smooth" }); });
+app.addEventListener("change", function (e) {
+  const t = e.target;
+  if (t.id === "view") { state.view = t.value; state.status = t.value === "quiet" ? "Gone quiet" : t.value === "closed" ? "Closed" : "All"; swap("ledger", renderLedger()); }
+  else if (t.id === "decision") { state.selected = t.value; state.quote = -1; swap("detail", renderDetail()); swap("ledger", renderLedger()); }
+  else if (t.id === "adv") { state.advanced = t.checked; swap("detail", renderDetail()); }
+});
+app.addEventListener("click", function (e) {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.id === "reset") { state.view = "all"; state.status = "All"; swap("ledger", renderLedger()); }
+  else if (b.dataset.status !== undefined) { state.status = b.dataset.status; swap("ledger", renderLedger()); }
+  else if (b.dataset.open !== undefined) { state.selected = b.dataset.open; state.quote = -1; swap("ledger", renderLedger()); swap("detail", renderDetail()); document.getElementById("detail").scrollIntoView({ behavior: "smooth", block: "start" }); }
+  else if (b.dataset.quote !== undefined) { const i = +b.dataset.quote; state.quote = state.quote === i ? -1 : i; swap("detail", renderDetail()); }
+  else if (b.dataset.act !== undefined) { state.note = 'Mock-up: "' + b.dataset.act + '" on ' + b.dataset.item + " would open a draft or update the record for you to confirm. Nothing is sent without your OK."; renderNotes(); }
+});
+renderAll();
+</script>
+</body>
+</html>
